@@ -18,6 +18,10 @@ type Dao struct {
 	cache *DaoCache
 
 	pageFetches pageFetchLimiter
+
+	// freshAIAgents is true when this process created the ai_agents table, so
+	// the first startup after an upgrade can seed a default agent once.
+	freshAIAgents bool
 }
 
 // Create new dao instance

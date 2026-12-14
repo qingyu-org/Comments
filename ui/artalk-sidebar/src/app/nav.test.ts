@@ -30,6 +30,7 @@ describe('navigation by role and view', () => {
   it('gives an admin in admin view every management page, split into tabs and sheet', () => {
     const all = ids(navItemsFor(true, 'admin'))
     expect(all).toContain('dashboard')
+    expect(all).toContain('agents')
     expect(all).toContain('security')
     expect(all).toContain('console')
     // The visitor's own overview belongs to the other view.
@@ -65,6 +66,7 @@ describe('path guard', () => {
     for (const path of [
       '/dashboard',
       '/moderation',
+      '/agents',
       '/pages',
       '/users',
       '/sites',

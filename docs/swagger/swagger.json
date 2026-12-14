@@ -16,6 +16,580 @@
     },
     "basePath": "/api/v2",
     "paths": {
+        "/ai-agents": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "List AI agents",
+                "operationId": "ListAIAgents",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ResponseAIAgentList"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Create an AI agent",
+                "operationId": "CreateAIAgent",
+                "parameters": [
+                    {
+                        "description": "The agent",
+                        "name": "agent",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ParamsAIAgentSave"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ResponseAIAgent"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/ai-agents/logs": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "List AI agent logs",
+                "operationId": "ListAIAgentLogs",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ResponseAIAgentLogList"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Clear AI agent logs",
+                "operationId": "ClearAIAgentLogs",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/ai-agents/logs/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Delete an AI agent log",
+                "operationId": "DeleteAIAgentLog",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Log ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/ai-agents/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Update an AI agent",
+                "operationId": "UpdateAIAgent",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Agent ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "The agent",
+                        "name": "agent",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ParamsAIAgentSave"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ResponseAIAgent"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Delete an AI agent",
+                "operationId": "DeleteAIAgent",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Agent ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/ai-agents/{id}/test": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AIAgent"
+                ],
+                "summary": "Preview an agent's scope and content selector",
+                "operationId": "TestAIAgent",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Agent ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "The URL to inspect",
+                        "name": "test",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ParamsAIAgentTest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/core.AIAgentPreview"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/auth/email/login": {
             "post": {
                 "description": "Login by email with verify code (Need send email verify code first) or password",
@@ -248,7 +822,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Get all users with same email, if there are more than one user with same email, need merge",
+                "description": "Check whether guest data can be claimed by the signed-in account.",
                 "produces": [
                     "application/json"
                 ],
@@ -308,7 +882,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "This function is to solve the problem of multiple users with the same email address, should be called after user login and then check, and perform data merge.",
+                "description": "Move guest activity to the signed-in account after verifying its email code or, for an administrator, its password.",
                 "consumes": [
                     "application/json"
                 ],
@@ -340,6 +914,42 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "allOf": [
                                 {
@@ -4684,6 +5294,45 @@
                 }
             }
         },
+        "core.AIAgentPreview": {
+            "type": "object",
+            "required": [
+                "error",
+                "in_scope",
+                "matched_pattern",
+                "path",
+                "scope_reason",
+                "selector",
+                "text",
+                "text_length"
+            ],
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "in_scope": {
+                    "type": "boolean"
+                },
+                "matched_pattern": {
+                    "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                },
+                "scope_reason": {
+                    "type": "string"
+                },
+                "selector": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "text_length": {
+                    "type": "integer"
+                }
+            }
+        },
         "entity.AdminUserDTO": {
             "type": "object",
             "required": [
@@ -5144,6 +5793,220 @@
                 }
             }
         },
+        "handler.AIAgentDTO": {
+            "type": "object",
+            "required": [
+                "api_key_set",
+                "api_type",
+                "base_url",
+                "content_selector",
+                "context_mode",
+                "created_at",
+                "daily_limit",
+                "disable_thinking",
+                "draft",
+                "email",
+                "enabled",
+                "exclude_selectors",
+                "id",
+                "link",
+                "max_context_messages",
+                "max_page_chars",
+                "max_reply_chars",
+                "max_rounds",
+                "max_tokens",
+                "model",
+                "name",
+                "out_of_scope_reply",
+                "path_patterns",
+                "priority",
+                "prompt",
+                "rate_limit_message",
+                "site_names",
+                "trigger_mode",
+                "updated_at",
+                "user_hourly_limit",
+                "user_id",
+                "wake_words"
+            ],
+            "properties": {
+                "api_key_set": {
+                    "type": "boolean"
+                },
+                "api_type": {
+                    "type": "string"
+                },
+                "base_url": {
+                    "type": "string"
+                },
+                "content_selector": {
+                    "type": "string"
+                },
+                "context_mode": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "daily_limit": {
+                    "type": "integer"
+                },
+                "disable_thinking": {
+                    "type": "boolean"
+                },
+                "draft": {
+                    "type": "boolean"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "exclude_selectors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "max_context_messages": {
+                    "type": "integer"
+                },
+                "max_page_chars": {
+                    "type": "integer"
+                },
+                "max_reply_chars": {
+                    "type": "integer"
+                },
+                "max_rounds": {
+                    "type": "integer"
+                },
+                "max_tokens": {
+                    "type": "integer"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "out_of_scope_reply": {
+                    "type": "string"
+                },
+                "path_patterns": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "rate_limit_message": {
+                    "type": "string"
+                },
+                "site_names": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "trigger_mode": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_hourly_limit": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "wake_words": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.AIAgentLogDTO": {
+            "type": "object",
+            "required": [
+                "agent_id",
+                "agent_name",
+                "comment_id",
+                "created_at",
+                "error",
+                "id",
+                "model",
+                "page_key",
+                "page_url",
+                "reply_comment_id",
+                "response",
+                "site_name",
+                "status",
+                "trigger",
+                "user_id"
+            ],
+            "properties": {
+                "agent_id": {
+                    "type": "integer"
+                },
+                "agent_name": {
+                    "type": "string"
+                },
+                "comment_id": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "page_key": {
+                    "type": "string"
+                },
+                "page_url": {
+                    "type": "string"
+                },
+                "reply_comment_id": {
+                    "type": "integer"
+                },
+                "response": {
+                    "type": "string"
+                },
+                "site_name": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "trigger": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "handler.CookedUserIdentity": {
             "type": "object",
             "required": [
@@ -5170,6 +6033,128 @@
         "handler.Map": {
             "type": "object",
             "additionalProperties": true
+        },
+        "handler.ParamsAIAgentSave": {
+            "type": "object",
+            "required": [
+                "email",
+                "name"
+            ],
+            "properties": {
+                "api_key": {
+                    "type": "string"
+                },
+                "api_type": {
+                    "type": "string"
+                },
+                "base_url": {
+                    "type": "string"
+                },
+                "clear_api_key": {
+                    "type": "boolean"
+                },
+                "content_selector": {
+                    "type": "string"
+                },
+                "context_mode": {
+                    "type": "string"
+                },
+                "daily_limit": {
+                    "type": "integer"
+                },
+                "disable_thinking": {
+                    "type": "boolean"
+                },
+                "draft": {
+                    "type": "boolean"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "exclude_selectors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "link": {
+                    "type": "string"
+                },
+                "max_context_messages": {
+                    "type": "integer"
+                },
+                "max_page_chars": {
+                    "type": "integer"
+                },
+                "max_reply_chars": {
+                    "type": "integer"
+                },
+                "max_rounds": {
+                    "type": "integer"
+                },
+                "max_tokens": {
+                    "type": "integer"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "out_of_scope_reply": {
+                    "type": "string"
+                },
+                "path_patterns": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "rate_limit_message": {
+                    "type": "string"
+                },
+                "site_names": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "trigger_mode": {
+                    "type": "string"
+                },
+                "user_hourly_limit": {
+                    "type": "integer"
+                },
+                "wake_words": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.ParamsAIAgentTest": {
+            "type": "object",
+            "required": [
+                "url"
+            ],
+            "properties": {
+                "site_name": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
         },
         "handler.ParamsAuthSSOExchange": {
             "type": "object",
@@ -5728,7 +6713,16 @@
                 "user_name"
             ],
             "properties": {
+                "code": {
+                    "description": "Email verification code for regular users",
+                    "type": "string"
+                },
+                "password": {
+                    "description": "Current password for administrators",
+                    "type": "string"
+                },
                 "user_name": {
+                    "description": "The signed-in user's name",
                     "type": "string"
                 }
             }
@@ -5824,6 +6818,199 @@
                 }
             }
         },
+        "handler.ResponseAIAgent": {
+            "type": "object",
+            "required": [
+                "api_key_set",
+                "api_type",
+                "base_url",
+                "content_selector",
+                "context_mode",
+                "created_at",
+                "daily_limit",
+                "disable_thinking",
+                "draft",
+                "email",
+                "enabled",
+                "exclude_selectors",
+                "id",
+                "link",
+                "max_context_messages",
+                "max_page_chars",
+                "max_reply_chars",
+                "max_rounds",
+                "max_tokens",
+                "model",
+                "name",
+                "out_of_scope_reply",
+                "path_patterns",
+                "priority",
+                "prompt",
+                "rate_limit_message",
+                "site_names",
+                "trigger_mode",
+                "updated_at",
+                "user_hourly_limit",
+                "user_id",
+                "wake_words"
+            ],
+            "properties": {
+                "api_key_set": {
+                    "type": "boolean"
+                },
+                "api_type": {
+                    "type": "string"
+                },
+                "base_url": {
+                    "type": "string"
+                },
+                "content_selector": {
+                    "type": "string"
+                },
+                "context_mode": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "daily_limit": {
+                    "type": "integer"
+                },
+                "disable_thinking": {
+                    "type": "boolean"
+                },
+                "draft": {
+                    "type": "boolean"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "exclude_selectors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "max_context_messages": {
+                    "type": "integer"
+                },
+                "max_page_chars": {
+                    "type": "integer"
+                },
+                "max_reply_chars": {
+                    "type": "integer"
+                },
+                "max_rounds": {
+                    "type": "integer"
+                },
+                "max_tokens": {
+                    "type": "integer"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "out_of_scope_reply": {
+                    "type": "string"
+                },
+                "path_patterns": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "rate_limit_message": {
+                    "type": "string"
+                },
+                "site_names": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "trigger_mode": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_hourly_limit": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "wake_words": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.ResponseAIAgentList": {
+            "type": "object",
+            "required": [
+                "agents",
+                "count",
+                "enabled",
+                "ready"
+            ],
+            "properties": {
+                "agents": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler.AIAgentDTO"
+                    }
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "enabled": {
+                    "description": "master switch in content.assistant.enabled",
+                    "type": "boolean"
+                },
+                "ready": {
+                    "description": "a shared model connection is configured",
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler.ResponseAIAgentLogList": {
+            "type": "object",
+            "required": [
+                "count",
+                "logs"
+            ],
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "logs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler.AIAgentLogDTO"
+                    }
+                }
+            }
+        },
         "handler.ResponseAdminUserList": {
             "type": "object",
             "required": [
@@ -5865,7 +7052,7 @@
                     "type": "integer"
                 },
                 "user_token": {
-                    "description": "Empty if login user is target user no need to re-login",
+                    "description": "The current session token",
                     "type": "string"
                 }
             }

@@ -20,6 +20,7 @@ const LoginPage = lazyRouteComponent(() => import('@/pages/login'), 'LoginPage')
 const CommentsPage = lazyRouteComponent(() => import('@/pages/comments'), 'CommentsPage')
 const DashboardPage = lazyRouteComponent(() => import('@/pages/dashboard'), 'DashboardPage')
 const ModerationPage = lazyRouteComponent(() => import('@/pages/moderation'), 'ModerationPage')
+const AgentsPage = lazyRouteComponent(() => import('@/pages/agents'), 'AgentsPage')
 const PagesPage = lazyRouteComponent(() => import('@/pages/pages'), 'PagesPage')
 const UsersPage = lazyRouteComponent(() => import('@/pages/users'), 'UsersPage')
 const SitesPage = lazyRouteComponent(() => import('@/pages/sites'), 'SitesPage')
@@ -128,6 +129,12 @@ const routeTree = rootRoute.addChildren([
       component: CommentsPage,
     }),
     moderationRoute,
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/agents',
+      beforeLoad: requireAdmin,
+      component: AgentsPage,
+    }),
     createRoute({
       getParentRoute: () => shellRoute,
       path: '/pages',

@@ -161,27 +161,18 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 
 | Env | Default | Desc | Path |
 | --- | --- | --- | --- |
-| **ATK_CONTENT_ASSISTANT_API_KEY** | `""` | API key (Provider API key) | content.assistant.api_key (Content & moderation > AI comment assistant > API key) |
-| **ATK_CONTENT_ASSISTANT_API_TYPE** | `"responses"` | API type (Select the API protocol) (可选：`["responses", "chat_completions", "anthropic_messages"]`) | content.assistant.api_type (Content & moderation > AI comment assistant > API type) |
-| **ATK_CONTENT_ASSISTANT_BASE_URL** | `"https://api.openai.com/v1"` | API base URL (Must end with /v1) | content.assistant.base_url (Content & moderation > AI comment assistant > API base URL) |
-| **ATK_CONTENT_ASSISTANT_CONTENT_SELECTOR** | `""` | CSS selector for the article content (empty scans the whole page) | content.assistant.content_selector (Content & moderation > AI comment assistant > CSS selector for the article content) |
-| **ATK_CONTENT_ASSISTANT_DAILY_LIMIT** | `40` | Maximum AI requests per calendar day | content.assistant.daily_limit (Content & moderation > AI comment assistant > Maximum AI requests per calendar day) |
-| **ATK_CONTENT_ASSISTANT_DISABLE_THINKING** | `true` | Disable thinking (Disable the model thinking process) | content.assistant.disable_thinking (Content & moderation > AI comment assistant > Disable thinking) |
-| **ATK_CONTENT_ASSISTANT_EMAIL** | `"ai-assistant@example.com"` | Assistant email (Used to create the assistant user) | content.assistant.email (Content & moderation > AI comment assistant > Assistant email) |
-| **ATK_CONTENT_ASSISTANT_ENABLED** | `false` | Enable AI comment assistant (Enable the assistant) | content.assistant.enabled (Content & moderation > AI comment assistant > Enable AI comment assistant) |
-| **ATK_CONTENT_ASSISTANT_EXCLUDE_SELECTORS** | `[]` | CSS selectors excluded from the article content | content.assistant.exclude_selectors (Content & moderation > AI comment assistant > CSS selectors excluded from the article content) |
-| **ATK_CONTENT_ASSISTANT_LINK** | `""` | Assistant link (Profile URL) | content.assistant.link (Content & moderation > AI comment assistant > Assistant link) |
-| **ATK_CONTENT_ASSISTANT_MAX_CONTEXT_COMMENTS** | `12` | Context comment count (Comments sent to the model) | content.assistant.max_context_comments (Content & moderation > AI comment assistant > Context comment count) |
-| **ATK_CONTENT_ASSISTANT_MAX_PAGE_CHARS** | `12000` | Maximum page characters (Page content sent to the model) | content.assistant.max_page_chars (Content & moderation > AI comment assistant > Maximum page characters) |
-| **ATK_CONTENT_ASSISTANT_MAX_REPLY_CHARS** | `300` | Maximum reply characters (Limit the final reply) | content.assistant.max_reply_chars (Content & moderation > AI comment assistant > Maximum reply characters) |
-| **ATK_CONTENT_ASSISTANT_MAX_TOKENS** | `512` | Maximum output tokens (Limit reply generation) | content.assistant.max_tokens (Content & moderation > AI comment assistant > Maximum output tokens) |
-| **ATK_CONTENT_ASSISTANT_MODEL** | `""` | Model name (Provider model ID) | content.assistant.model (Content & moderation > AI comment assistant > Model name) |
-| **ATK_CONTENT_ASSISTANT_NAME** | `"清羽酱"` | Assistant name (Displayed in comments) | content.assistant.name (Content & moderation > AI comment assistant > Assistant name) |
-| **ATK_CONTENT_ASSISTANT_PROMPT** | `"You are the Artalk comment assistant named Qingyu-chan. Answer only from the page content, existing comments, and the current comment. Reply naturally and briefly, without discussing your identity or inventing facts. Keep the reply under 300 Chinese characters."` | Prompt (Customize assistant behavior) | content.assistant.prompt (Content & moderation > AI comment assistant > Prompt) |
-| **ATK_CONTENT_ASSISTANT_RATE_LIMIT_MESSAGE** | `"当前小助手累啦，晚点再来看看吧~"` | Reply saved when a rate limit is reached | content.assistant.rate_limit_message (Content & moderation > AI comment assistant > Reply saved when a rate limit is reached) |
-| **ATK_CONTENT_ASSISTANT_REPLY_TO_PENDING** | `false` | Reply to pending comments (Process pending comments) | content.assistant.reply_to_pending (Content & moderation > AI comment assistant > Reply to pending comments) |
-| **ATK_CONTENT_ASSISTANT_TIMEOUT_SECONDS** | `30` | Request timeout seconds (AI request timeout) | content.assistant.timeout_seconds (Content & moderation > AI comment assistant > Request timeout seconds) |
-| **ATK_CONTENT_ASSISTANT_USER_HOURLY_LIMIT** | `5` | Maximum AI requests per user per rolling hour | content.assistant.user_hourly_limit (Content & moderation > AI comment assistant > Maximum AI requests per user per rolling hour) |
+| **ATK_CONTENT_ASSISTANT_API_KEY** | `""` | API key (Provider API key) | content.assistant.api_key (Content & moderation > AI comment agents > API key) |
+| **ATK_CONTENT_ASSISTANT_API_TYPE** | `"responses"` | API type (Select the API protocol) (可选：`["responses", "chat_completions", "anthropic_messages"]`) | content.assistant.api_type (Content & moderation > AI comment agents > API type) |
+| **ATK_CONTENT_ASSISTANT_BASE_URL** | `"https://api.openai.com/v1"` | API base URL (Must end with /v1) | content.assistant.base_url (Content & moderation > AI comment agents > API base URL) |
+| **ATK_CONTENT_ASSISTANT_DAILY_LIMIT** | `40` | Maximum AI requests per agent per calendar day | content.assistant.daily_limit (Content & moderation > AI comment agents > Maximum AI requests per agent per calendar day) |
+| **ATK_CONTENT_ASSISTANT_DISABLE_THINKING** | `true` | Disable thinking (Disable the model thinking process) | content.assistant.disable_thinking (Content & moderation > AI comment agents > Disable thinking) |
+| **ATK_CONTENT_ASSISTANT_ENABLED** | `false` | Enable AI comment agents (master switch) | content.assistant.enabled (Content & moderation > AI comment agents > Enable AI comment agents) |
+| **ATK_CONTENT_ASSISTANT_MAX_TOKENS** | `512` | Maximum output tokens (Limit reply generation) | content.assistant.max_tokens (Content & moderation > AI comment agents > Maximum output tokens) |
+| **ATK_CONTENT_ASSISTANT_MODEL** | `""` | Model name (Provider model ID) | content.assistant.model (Content & moderation > AI comment agents > Model name) |
+| **ATK_CONTENT_ASSISTANT_RATE_LIMIT_MESSAGE** | `"当前小助手累啦，晚点再来看看吧~"` | Reply saved when a rate limit is reached | content.assistant.rate_limit_message (Content & moderation > AI comment agents > Reply saved when a rate limit is reached) |
+| **ATK_CONTENT_ASSISTANT_REPLY_TO_PENDING** | `false` | Reply to pending comments (Process pending comments) | content.assistant.reply_to_pending (Content & moderation > AI comment agents > Reply to pending comments) |
+| **ATK_CONTENT_ASSISTANT_TIMEOUT_SECONDS** | `30` | Request timeout seconds (AI request timeout) | content.assistant.timeout_seconds (Content & moderation > AI comment agents > Request timeout seconds) |
+| **ATK_CONTENT_ASSISTANT_USER_HOURLY_LIMIT** | `5` | Maximum AI requests per user per rolling hour | content.assistant.user_hourly_limit (Content & moderation > AI comment agents > Maximum AI requests per user per rolling hour) |
 | **ATK_CONTENT_MODERATION_AI_API_KEY** | `""` | API Key (e.g. "sk-...") | content.moderation.ai.api_key (Content & moderation > Moderator > AI content moderation > API Key) |
 | **ATK_CONTENT_MODERATION_AI_API_TYPE** | `"responses"` | AI API type (可选：`["responses", "chat_completions", "anthropic_messages", "deepseek_json_output", "jev"]`) | content.moderation.ai.api_type (Content & moderation > Moderator > AI content moderation > AI API type) |
 | **ATK_CONTENT_MODERATION_AI_BASE_URL** | `"https://api.openai.com/v1"` | API base URL ending in /v1 (e.g. "https://api.openai.com/v1") | content.moderation.ai.base_url (Content & moderation > Moderator > AI content moderation > API base URL ending in /v1) |

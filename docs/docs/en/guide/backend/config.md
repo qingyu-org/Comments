@@ -379,6 +379,34 @@ server:
   debug: true
 ```
 
+## AI comment agents `content.assistant`
+
+AI agents are managed in the console under Content > AI Agents. You can create several agents, each with its own identity, prompt, content selector and context settings, scoped by site and by URL path.
+
+- Enter one glob per line, such as `/post/*` or `/docs/**`; `*` matches any character including `/`. Leave it empty for every path.
+- When an agent is mentioned outside its scope it can post a fixed reply without calling the model; leave the reply empty to stay silent.
+- Trigger modes: mention or direct reply, every comment in scope, or direct replies only.
+- Per-agent limits cover maximum replies per thread, daily requests, requests per user per hour, and replies saved as pending for moderation.
+- A user identity belongs to only one agent, and an agent email cannot collide with a registered account or an existing commenter.
+
+`content.assistant` only holds the model connection and safety limits shared by every agent:
+
+```yaml
+content:
+  assistant:
+    enabled: true
+    api_type: responses
+    base_url: https://api.openai.com/v1
+    api_key: sk-...
+    model: gpt-4.1-mini
+    max_tokens: 512
+    daily_limit: 40
+    user_hourly_limit: 5
+    timeout_seconds: 30
+```
+
+The first upgrade imports the old single-assistant settings as one agent; after that the agent list in the console is authoritative.
+
 ## Working Directory `-w` Parameter
 
 If the working directory is not specified, Artalk will use the "directory where the program is started" as the working directory.

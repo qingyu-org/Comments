@@ -30,9 +30,14 @@ func adminOnlyRoutes(app *core.App, router fiber.Router) {
 	handler.ModerationLogList(app, router)
 	handler.ModerationLogDelete(app, router)
 	handler.ModerationLogClear(app, router)
-	handler.AIAssistantLogList(app, router)
-	handler.AIAssistantLogDelete(app, router)
-	handler.AIAssistantLogClear(app, router)
+	handler.AIAgentList(app, router)
+	handler.AIAgentCreate(app, router)
+	handler.AIAgentUpdate(app, router)
+	handler.AIAgentDelete(app, router)
+	handler.AIAgentTest(app, router)
+	handler.AIAgentLogList(app, router)
+	handler.AIAgentLogDelete(app, router)
+	handler.AIAgentLogClear(app, router)
 	handler.CacheFlush(app, router)
 	handler.TransferExport(app, router)
 	handler.ConsoleSave(app, router)
@@ -74,9 +79,14 @@ func TestAdminEndpointsRejectNonAdmin(t *testing.T) {
 		{"GET", "/moderation/logs"},
 		{"DELETE", "/moderation/logs/1"},
 		{"DELETE", "/moderation/logs"},
-		{"GET", "/ai-assistant/logs"},
-		{"DELETE", "/ai-assistant/logs/1"},
-		{"DELETE", "/ai-assistant/logs"},
+		{"GET", "/ai-agents"},
+		{"POST", "/ai-agents"},
+		{"PUT", "/ai-agents/1"},
+		{"DELETE", "/ai-agents/1"},
+		{"POST", "/ai-agents/1/test"},
+		{"GET", "/ai-agents/logs"},
+		{"DELETE", "/ai-agents/logs/1"},
+		{"DELETE", "/ai-agents/logs"},
 		{"POST", "/cache/flush"},
 		{"GET", "/transfer/export"},
 		{"PUT", "/sidebar/console"},

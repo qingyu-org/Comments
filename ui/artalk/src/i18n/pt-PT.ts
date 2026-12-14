@@ -17,6 +17,7 @@ export default defineLocaleExternal(
     preview: 'Pré-visualizar',
     uploadImage: 'Enviar imagem',
     uploadFail: 'Falha ao enviar',
+    uploadPending: 'Aguarde até o envio das imagens terminar.',
     commentFail: 'Falha ao comentar',
     aiAssistant: 'Assistente de IA',
     restoredMsg: 'Conteúdo restaurado',

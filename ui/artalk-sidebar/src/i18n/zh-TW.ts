@@ -1,6 +1,6 @@
-import type { MessageSchema } from '../i18n'
+import type { LocaleMessages } from '../i18n'
 
-export const zhTW: MessageSchema = {
+export const zhTW: LocaleMessages = {
   ctrlCenter: '控制中心',
   nav: '導覽',
   darkTheme: '深色主題',

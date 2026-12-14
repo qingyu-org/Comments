@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   ArrowDownUp,
+  Bot,
   CircleUserRound,
   FileText,
   Globe2,
@@ -19,6 +20,7 @@ export type PageId =
   | 'dashboard'
   | 'comments'
   | 'moderation'
+  | 'agents'
   | 'pages'
   | 'users'
   | 'sites'
@@ -88,6 +90,14 @@ export const NAV_ITEMS: NavItem[] = [
     adminOnly: true,
     group: 'content',
     primary: true,
+  },
+  {
+    id: 'agents',
+    path: '/agents',
+    titleKey: 'navAgents',
+    icon: Bot,
+    adminOnly: true,
+    group: 'content',
   },
   {
     id: 'pages',

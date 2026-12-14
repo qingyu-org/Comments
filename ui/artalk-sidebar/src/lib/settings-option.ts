@@ -46,10 +46,6 @@ const optionPresentation: Record<string, Pick<OptionNode, 'control' | 'placehold
     control: 'textarea',
     placeholder: '默认审核规则已内置；如需覆盖，只写敏感/非敏感判断规则，不需要写 JSON Schema。',
   },
-  'content.assistant.prompt': {
-    control: 'textarea',
-    placeholder: '默认提示词已内置；可按需自定义助手的回复风格和行为。',
-  },
   // The console's own font-end customization: a snippet, not a one-line value.
   'site.console.css': {
     control: 'textarea',

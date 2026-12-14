@@ -1,0 +1,103 @@
+package handler_test
+
+import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/internal/entity"
+	"github.com/stretchr/testify/require"
+)
+
+func TestAIAgentFlowScopesAndReplies(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	var apiCalls int
+	var lastBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/post/hello":
+			_, _ = w.Write([]byte(`<nav>菜单</nav><article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			body, _ := io.ReadAll(r.Body)
+			lastBody = string(body)
+			apiCalls++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Agent Flow Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/hello", "Hello", siteName)
+	app.Dao().FindCreatePage("/about", "About", siteName)
+
+	reader, err := app.Dao().NewUser("Reader", "agent-flow-reader@example.org", "")
+	require.NoError(t, err)
+	agent := entity.AIAgent{
+		Name:               "PostHelper",
+		Email:              "post-helper@example.org",
+		Enabled:            true,
+		SiteNames:          siteName,
+		PathPatterns:       "/post/*",
+		OutOfScopeReply:    "这里不归我管",
+		TriggerMode:        entity.AIAgentTriggerMention,
+		Prompt:             "你是 {{agent_name}}，根据页面回答。",
+		ContentSelector:    "article",
+		ContextMode:        entity.AIAgentContextThread,
+		MaxContextMessages: 5,
+		MaxRounds:          10,
+		MaxPageChars:       2000,
+		MaxReplyChars:      200,
+		APIType:            "responses",
+		BaseURL:            server.URL + "/v1",
+		AIModel:            "fake-model",
+		MaxTokens:          64,
+		DailyLimit:         10,
+		UserHourlyLimit:    5,
+	}
+	require.NoError(t, app.Dao().CreateAIAgent(&agent))
+
+	comment := entity.Comment{
+		Content:    "@PostHelper 这篇文章讲了什么？",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&comment))
+
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+	service.ReplyToComment(&comment)
+
+	require.Equal(t, 1, apiCalls)
+	require.Contains(t, lastBody, "页面正文")
+	require.Contains(t, lastBody, "这篇文章讲了什么")
+	var reply entity.Comment
+	require.NoError(t, app.Dao().DB().Where("rid = ?", comment.ID).First(&reply).Error)
+	require.Equal(t, "这是AI回复", reply.Content)
+	require.False(t, reply.IsPending)
+	require.NotZero(t, reply.UserID)
+
+	outOfScope := entity.Comment{
+		Content:    "@PostHelper 你在吗？",
+		PageKey:    "/about",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&outOfScope))
+	service.ReplyToComment(&outOfScope)
+	require.Equal(t, 1, apiCalls, "an out-of-scope mention must not call the model")
+	var fixed entity.Comment
+	require.NoError(t, app.Dao().DB().Where("rid = ?", outOfScope.ID).First(&fixed).Error)
+	require.Equal(t, "这里不归我管", fixed.Content)
+}

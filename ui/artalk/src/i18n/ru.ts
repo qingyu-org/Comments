@@ -17,6 +17,7 @@ export default defineLocaleExternal(
     preview: 'Предпросмотр',
     uploadImage: 'Загрузить изображение',
     uploadFail: 'Ошибка загрузки',
+    uploadPending: 'Дождитесь окончания загрузки изображений.',
     commentFail: 'Не удалось оставить комментарий',
     aiAssistant: 'ИИ-помощник',
     restoredMsg: 'Содержимое было восстановлено',

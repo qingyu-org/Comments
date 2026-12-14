@@ -338,16 +338,10 @@ content:
       # Keywords (comma-separated; matched against nickname, comment content and link targets)
       keywords: ""
 
-  # AI comment assistant
+  # AI comment agents (Manage agents in Console > Content > AI Agents; this section holds shared model and limits)
   assistant:
-    # Enable AI comment assistant (Enable the assistant)
+    # Enable AI comment agents (master switch)
     enabled: false
-    # Assistant name (Displayed in comments)
-    name: "清羽酱"
-    # Assistant email (Used to create the assistant user)
-    email: "ai-assistant@example.com"
-    # Assistant link (Profile URL)
-    link: ""
     # API type (Select the API protocol) ["responses", "chat_completions", "anthropic_messages"]
     api_type: responses
     # API base URL (Must end with /v1)
@@ -358,31 +352,18 @@ content:
     model: ""
     # Maximum output tokens (Limit reply generation)
     max_tokens: 512
-    # Maximum reply characters (Limit the final reply)
-    max_reply_chars: 300
-    # Context comment count (Comments sent to the model)
-    max_context_comments: 12
-    # CSS selector for the article content (empty scans the whole page)
-    content_selector: ""
-    # CSS selectors excluded from the article content
-    exclude_selectors: []
-    # Maximum AI requests per calendar day
+    # Maximum AI requests per agent per calendar day
     daily_limit: 40
     # Maximum AI requests per user per rolling hour
     user_hourly_limit: 5
     # Reply saved when a rate limit is reached
     rate_limit_message: "当前小助手累啦，晚点再来看看吧~"
-    # Maximum page characters (Page content sent to the model)
-    max_page_chars: 12000
     # Request timeout seconds (AI request timeout)
     timeout_seconds: 30
     # Reply to pending comments (Process pending comments)
     reply_to_pending: false
     # Disable thinking (Disable the model thinking process)
     disable_thinking: true
-    # Prompt (Customize assistant behavior)
-    prompt: |-
-      You are the Artalk comment assistant named Qingyu-chan. Answer only from the page content, existing comments, and the current comment. Reply naturally and briefly, without discussing your identity or inventing facts. Keep the reply under 300 Chinese characters.
 
 # Security (IP ban, rate limit, captcha challenge, attack report)
 security:

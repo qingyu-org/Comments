@@ -162,27 +162,18 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 
 | 环境变量 | 默认值 | 描述 | 路径 |
 | --- | --- | --- | --- |
-| **ATK_CONTENT_ASSISTANT_API_KEY** | `""` | API 密钥 (服务商 API 密钥) | content.assistant.api_key (内容与审核 > AI 评论助手 > API 密钥) |
-| **ATK_CONTENT_ASSISTANT_API_TYPE** | `"responses"` | API 类型 (选择接口协议) (可选：`["responses", "chat_completions", "anthropic_messages"]`) | content.assistant.api_type (内容与审核 > AI 评论助手 > API 类型) |
-| **ATK_CONTENT_ASSISTANT_BASE_URL** | `"https://api.openai.com/v1"` | API 基础地址 (以 /v1 结尾) | content.assistant.base_url (内容与审核 > AI 评论助手 > API 基础地址) |
-| **ATK_CONTENT_ASSISTANT_CONTENT_SELECTOR** | `""` | 正文 CSS 选择器（留空时扫描整个页面） | content.assistant.content_selector (内容与审核 > AI 评论助手 > 正文 CSS 选择器（留空时扫描整个页面）) |
-| **ATK_CONTENT_ASSISTANT_DAILY_LIMIT** | `40` | 每日 AI 请求次数上限 | content.assistant.daily_limit (内容与审核 > AI 评论助手 > 每日 AI 请求次数上限) |
-| **ATK_CONTENT_ASSISTANT_DISABLE_THINKING** | `true` | 禁用思考 (关闭模型思考过程) | content.assistant.disable_thinking (内容与审核 > AI 评论助手 > 禁用思考) |
-| **ATK_CONTENT_ASSISTANT_EMAIL** | `"ai-assistant@example.com"` | 助手邮箱 (用于创建助手用户) | content.assistant.email (内容与审核 > AI 评论助手 > 助手邮箱) |
-| **ATK_CONTENT_ASSISTANT_ENABLED** | `false` | 启用 AI 评论助手 (启用评论助手) | content.assistant.enabled (内容与审核 > AI 评论助手 > 启用 AI 评论助手) |
-| **ATK_CONTENT_ASSISTANT_EXCLUDE_SELECTORS** | `[]` | 排除的 CSS 选择器 | content.assistant.exclude_selectors (内容与审核 > AI 评论助手 > 排除的 CSS 选择器) |
-| **ATK_CONTENT_ASSISTANT_LINK** | `""` | 助手链接 (评论者资料链接) | content.assistant.link (内容与审核 > AI 评论助手 > 助手链接) |
-| **ATK_CONTENT_ASSISTANT_MAX_CONTEXT_COMMENTS** | `12` | 上下文评论数 (发送给模型的评论数量) | content.assistant.max_context_comments (内容与审核 > AI 评论助手 > 上下文评论数) |
-| **ATK_CONTENT_ASSISTANT_MAX_PAGE_CHARS** | `12000` | 页面内容字数上限 (发送给模型的页面内容) | content.assistant.max_page_chars (内容与审核 > AI 评论助手 > 页面内容字数上限) |
-| **ATK_CONTENT_ASSISTANT_MAX_REPLY_CHARS** | `300` | 最大回复字符数 (限制最终回复长度) | content.assistant.max_reply_chars (内容与审核 > AI 评论助手 > 最大回复字符数) |
-| **ATK_CONTENT_ASSISTANT_MAX_TOKENS** | `512` | 最大输出 Token 数 (限制回复长度) | content.assistant.max_tokens (内容与审核 > AI 评论助手 > 最大输出 Token 数) |
-| **ATK_CONTENT_ASSISTANT_MODEL** | `""` | 模型名称 (服务商提供的模型 ID) | content.assistant.model (内容与审核 > AI 评论助手 > 模型名称) |
-| **ATK_CONTENT_ASSISTANT_NAME** | `"清羽酱"` | 助手名称 (评论区显示名称) | content.assistant.name (内容与审核 > AI 评论助手 > 助手名称) |
-| **ATK_CONTENT_ASSISTANT_PROMPT** | `"你是网站评论区的 AI 助手，名字是清羽酱。仅根据页面内容、已有评论和当前评论回答用户问题，不要编造页面中不存在的事实。使用简洁、自然、友善的中文回复，不要超过 300 字。"` | 提示词 (自定义助手行为) | content.assistant.prompt (内容与审核 > AI 评论助手 > 提示词) |
-| **ATK_CONTENT_ASSISTANT_RATE_LIMIT_MESSAGE** | `"当前小助手累啦，晚点再来看看吧~"` | 达到限频时保存的回复 | content.assistant.rate_limit_message (内容与审核 > AI 评论助手 > 达到限频时保存的回复) |
-| **ATK_CONTENT_ASSISTANT_REPLY_TO_PENDING** | `false` | 回复待审核评论 (是否处理待审核评论) | content.assistant.reply_to_pending (内容与审核 > AI 评论助手 > 回复待审核评论) |
-| **ATK_CONTENT_ASSISTANT_TIMEOUT_SECONDS** | `30` | 请求超时秒数 (AI 请求超时时间) | content.assistant.timeout_seconds (内容与审核 > AI 评论助手 > 请求超时秒数) |
-| **ATK_CONTENT_ASSISTANT_USER_HOURLY_LIMIT** | `5` | 单用户每小时 AI 请求次数上限 | content.assistant.user_hourly_limit (内容与审核 > AI 评论助手 > 单用户每小时 AI 请求次数上限) |
+| **ATK_CONTENT_ASSISTANT_API_KEY** | `""` | API 密钥 (服务商 API 密钥) | content.assistant.api_key (内容与审核 > AI 评论智能体 > API 密钥) |
+| **ATK_CONTENT_ASSISTANT_API_TYPE** | `"responses"` | API 类型 (选择接口协议) (可选：`["responses", "chat_completions", "anthropic_messages"]`) | content.assistant.api_type (内容与审核 > AI 评论智能体 > API 类型) |
+| **ATK_CONTENT_ASSISTANT_BASE_URL** | `"https://api.openai.com/v1"` | API 基础地址 (以 /v1 结尾) | content.assistant.base_url (内容与审核 > AI 评论智能体 > API 基础地址) |
+| **ATK_CONTENT_ASSISTANT_DAILY_LIMIT** | `40` | 每个智能体每日 AI 请求次数上限 | content.assistant.daily_limit (内容与审核 > AI 评论智能体 > 每个智能体每日 AI 请求次数上限) |
+| **ATK_CONTENT_ASSISTANT_DISABLE_THINKING** | `true` | 禁用思考 (关闭模型思考过程) | content.assistant.disable_thinking (内容与审核 > AI 评论智能体 > 禁用思考) |
+| **ATK_CONTENT_ASSISTANT_ENABLED** | `false` | 启用 AI 评论智能体 (总开关) | content.assistant.enabled (内容与审核 > AI 评论智能体 > 启用 AI 评论智能体) |
+| **ATK_CONTENT_ASSISTANT_MAX_TOKENS** | `512` | 最大输出 Token 数 (限制回复长度) | content.assistant.max_tokens (内容与审核 > AI 评论智能体 > 最大输出 Token 数) |
+| **ATK_CONTENT_ASSISTANT_MODEL** | `""` | 模型名称 (服务商提供的模型 ID) | content.assistant.model (内容与审核 > AI 评论智能体 > 模型名称) |
+| **ATK_CONTENT_ASSISTANT_RATE_LIMIT_MESSAGE** | `"当前小助手累啦，晚点再来看看吧~"` | 达到限频时保存的回复 | content.assistant.rate_limit_message (内容与审核 > AI 评论智能体 > 达到限频时保存的回复) |
+| **ATK_CONTENT_ASSISTANT_REPLY_TO_PENDING** | `false` | 回复待审核评论 (是否处理待审核评论) | content.assistant.reply_to_pending (内容与审核 > AI 评论智能体 > 回复待审核评论) |
+| **ATK_CONTENT_ASSISTANT_TIMEOUT_SECONDS** | `30` | 请求超时秒数 (AI 请求超时时间) | content.assistant.timeout_seconds (内容与审核 > AI 评论智能体 > 请求超时秒数) |
+| **ATK_CONTENT_ASSISTANT_USER_HOURLY_LIMIT** | `5` | 单用户每小时 AI 请求次数上限 | content.assistant.user_hourly_limit (内容与审核 > AI 评论智能体 > 单用户每小时 AI 请求次数上限) |
 | **ATK_CONTENT_MODERATION_AI_API_KEY** | `""` | API Key (例如 "sk-...") | content.moderation.ai.api_key (内容与审核 > 评论审核 > AI 内容审核 > API Key) |
 | **ATK_CONTENT_MODERATION_AI_API_TYPE** | `"responses"` | AI 接口类型 (可选：`["responses", "chat_completions", "anthropic_messages", "deepseek_json_output", "jev"]`) | content.moderation.ai.api_type (内容与审核 > 评论审核 > AI 内容审核 > AI 接口类型) |
 | **ATK_CONTENT_MODERATION_AI_BASE_URL** | `"https://api.openai.com/v1"` | API 基础地址，必须以 /v1 结尾 (例如 "https://api.openai.com/v1") | content.moderation.ai.base_url (内容与审核 > 评论审核 > AI 内容审核 > API 基础地址，必须以 /v1 结尾) |

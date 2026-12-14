@@ -57,14 +57,19 @@ type CookedModerationLog struct {
 type AIAssistantLogStatus string
 
 const (
-	AIAssistantLogStatusSuccess AIAssistantLogStatus = "success"
-	AIAssistantLogStatusError   AIAssistantLogStatus = "error"
+	AIAssistantLogStatusSuccess     AIAssistantLogStatus = "success"
+	AIAssistantLogStatusError       AIAssistantLogStatus = "error"
 	AIAssistantLogStatusRateLimited AIAssistantLogStatus = "rate_limited"
+	AIAssistantLogStatusOutOfScope  AIAssistantLogStatus = "out_of_scope"
+	AIAssistantLogStatusRoundLimit  AIAssistantLogStatus = "round_limit"
+	AIAssistantLogStatusSkipped     AIAssistantLogStatus = "skipped"
 )
 
 type AIAssistantLog struct {
 	gorm.Model
 
+	AgentID        uint   `gorm:"index" json:"agent_id"`
+	AgentName      string `gorm:"size:100" json:"agent_name"`
 	CommentID      uint   `gorm:"index" json:"comment_id"`
 	ReplyCommentID uint   `gorm:"index" json:"reply_comment_id"`
 	UserID         uint   `gorm:"index" json:"user_id"`

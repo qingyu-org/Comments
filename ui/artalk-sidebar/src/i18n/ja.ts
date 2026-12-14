@@ -1,6 +1,6 @@
-import type { MessageSchema } from '../i18n'
+import type { LocaleMessages } from '../i18n'
 
-export const ja: MessageSchema = {
+export const ja: LocaleMessages = {
   ctrlCenter: '管理画面',
   nav: 'ナビゲーション',
   darkTheme: 'ダークテーマ',

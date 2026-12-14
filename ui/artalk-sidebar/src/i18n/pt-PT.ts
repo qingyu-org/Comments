@@ -1,6 +1,6 @@
-import type { MessageSchema } from '../i18n'
+import type { LocaleMessages } from '../i18n'
 
-export const ptPT: MessageSchema = {
+export const ptPT: LocaleMessages = {
   ctrlCenter: 'Painel de controlo',
   nav: 'Navegação',
   darkTheme: 'Tema escuro',

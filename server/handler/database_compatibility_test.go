@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/artalkjs/artalk/v2/internal/auth"
 	"github.com/artalkjs/artalk/v2/internal/cache"
 	"github.com/artalkjs/artalk/v2/internal/config"
 	"github.com/artalkjs/artalk/v2/internal/core"
@@ -25,6 +26,7 @@ import (
 	"github.com/artalkjs/artalk/v2/server/handler"
 	"github.com/artalkjs/artalk/v2/server/middleware/limiter"
 	"github.com/gofiber/fiber/v2"
+	"github.com/markbates/goth"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -170,6 +172,20 @@ func TestDatabaseCompatibility(t *testing.T) {
 			require.Equal(t, i18n.T("Cannot reply to this comment"), failure["msg"])
 		}
 		require.NoError(t, database.Model(&parentA).Update("site_name", site.Name).Error)
+	})
+
+	t.Run("social identities use exact provider subjects", func(t *testing.T) {
+		profile := auth.SocialUser{User: goth.User{Provider: "discord", Name: admin.Name, Email: admin.Email}, RemoteUID: "Reader"}
+		first, err := auth.RegisterSocialUser(d, profile)
+		require.NoError(t, err)
+		require.NotEqual(t, admin.ID, first.UserID)
+		profile.RemoteUID = "reader"
+		require.True(t, d.FindAuthIdentityByRemoteUID("discord", profile.RemoteUID).IsEmpty())
+		second, err := auth.RegisterSocialUser(d, profile)
+		require.NoError(t, err)
+		require.NotEqual(t, first.UserID, second.UserID)
+		require.Equal(t, first.ID, d.FindAuthIdentityByRemoteUID("discord", "Reader").ID)
+		require.Equal(t, second.ID, d.FindAuthIdentityByRemoteUID("discord", "reader").ID)
 	})
 
 	t.Run("guest ownership and notification updates", func(t *testing.T) {

@@ -1,6 +1,6 @@
-import type { MessageSchema } from '../i18n'
+import type { LocaleMessages } from '../i18n'
 
-export const ko: MessageSchema = {
+export const ko: LocaleMessages = {
   ctrlCenter: '제어 센터',
   nav: '탐색',
   darkTheme: '다크 테마',

@@ -55,7 +55,7 @@ export const DialogMain = (props: DialogMainProps) => {
         if (data.need_merge) {
           setTimeout(() => {
             createLayer(ctx).show((layer) => (
-              <DialogMerge ctx={ctx} onClose={() => layer.destroy()} usernames={data.user_names} />
+              <DialogMerge ctx={ctx} onClose={() => layer.destroy()} />
             ))
           }, 500)
         }

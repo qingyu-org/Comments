@@ -51,7 +51,10 @@ func TestAIAssistantMetadata(t *testing.T) {
 	if got := metas["content.assistant.api_type"]; !reflect.DeepEqual(got.Options, []string{"responses", "chat_completions", "anthropic_messages"}) {
 		t.Fatalf("unexpected API type options: %#v", got.Options)
 	}
-	if got := metas["content.assistant.prompt"]; got.Title != "提示词" || got.Desc != "自定义助手行为" {
-		t.Fatalf("unexpected prompt metadata: %#v", got)
+	if got := metas["content.assistant.model"]; got.Title != "模型名称" {
+		t.Fatalf("unexpected model metadata: %#v", got)
+	}
+	if _, ok := metas["content.assistant.prompt"]; ok {
+		t.Fatalf("per-agent prompts must not appear in the global settings template")
 	}
 }

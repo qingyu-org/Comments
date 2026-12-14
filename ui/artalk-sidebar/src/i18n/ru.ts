@@ -1,6 +1,6 @@
-import type { MessageSchema } from '../i18n'
+import type { LocaleMessages } from '../i18n'
 
-export const ru: MessageSchema = {
+export const ru: LocaleMessages = {
   ctrlCenter: 'Центр управления',
   nav: 'Навигация',
   darkTheme: 'Тёмная тема',

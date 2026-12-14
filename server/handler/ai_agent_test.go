@@ -1,0 +1,108 @@
+package handler_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/server/common"
+	"github.com/artalkjs/artalk/v2/server/handler"
+	"github.com/stretchr/testify/require"
+)
+
+func TestAIAgentCRUDAndPreview(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	handler.AIAgentList(app.App, router)
+	handler.AIAgentCreate(app.App, router)
+	handler.AIAgentUpdate(app.App, router)
+	handler.AIAgentDelete(app.App, router)
+	handler.AIAgentTest(app.App, router)
+	handler.AIAgentLogList(app.App, router)
+
+	admin, err := common.LoginGetUserToken(app.Dao().FindUserByID(1000), app.Conf().AppKey, 60)
+	require.NoError(t, err)
+
+	create := handler.ParamsAIAgentSave{
+		Name:               "Post helper",
+		Email:              "post-agent@example.org",
+		Enabled:            true,
+		SiteNames:          []string{"Site A"},
+		PathPatterns:       []string{"/post/*"},
+		OutOfScopeReply:    "这里不归我管",
+		TriggerMode:        "mention",
+		Prompt:             "只回答文章相关问题",
+		ContentSelector:    "article",
+		ExcludeSelectors:   []string{"nav"},
+		ContextMode:        "both",
+		MaxContextMessages: 8,
+		MaxRounds:          5,
+		MaxPageChars:       8000,
+		MaxReplyChars:      200,
+		MaxTokens:          256,
+		DailyLimit:         20,
+		UserHourlyLimit:    3,
+	}
+	var created handler.ResponseAIAgent
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, "/ai-agents", create, admin, http.StatusOK), &created))
+	require.NotZero(t, created.ID)
+	require.Equal(t, create.Name, created.Name)
+	require.Equal(t, []string{"/post/*"}, created.PathPatterns)
+	require.Equal(t, "both", created.ContextMode)
+	require.Equal(t, 8, created.MaxContextMessages)
+
+	var list handler.ResponseAIAgentList
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodGet, "/ai-agents", nil, admin, http.StatusOK), &list))
+	require.GreaterOrEqual(t, list.Total, int64(1))
+	found := false
+	for _, agent := range list.Agents {
+		if agent.ID == created.ID {
+			found = true
+		}
+	}
+	require.True(t, found)
+
+	page := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<nav>菜单</nav><article><p>文章正文</p></article>`))
+	}))
+	defer page.Close()
+	var preview core.AIAgentPreview
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, fmt.Sprintf("/ai-agents/%d/test", created.ID),
+		handler.ParamsAIAgentTest{URL: page.URL + "/post/hello", SiteName: "Site A"}, admin, http.StatusOK), &preview))
+	require.True(t, preview.InScope)
+	require.Equal(t, "/post/hello", preview.Path)
+	require.Equal(t, "article", preview.Selector)
+	require.Contains(t, preview.Text, "文章正文")
+	require.NotContains(t, preview.Text, "菜单")
+
+	var outside core.AIAgentPreview
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, fmt.Sprintf("/ai-agents/%d/test", created.ID),
+		handler.ParamsAIAgentTest{URL: page.URL + "/about", SiteName: "Site A"}, admin, http.StatusOK), &outside))
+	require.False(t, outside.InScope)
+
+	update := create
+	update.Enabled = false
+	update.PathPatterns = []string{"/post/*", "/docs/*"}
+	var updated handler.ResponseAIAgent
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPut, fmt.Sprintf("/ai-agents/%d", created.ID), update, admin, http.StatusOK), &updated))
+	require.False(t, updated.Enabled)
+	require.Equal(t, []string{"/post/*", "/docs/*"}, updated.PathPatterns)
+
+	flowRequest(t, router, http.MethodDelete, fmt.Sprintf("/ai-agents/%d", created.ID), nil, admin, http.StatusOK)
+	require.True(t, app.Dao().FindAIAgent(created.ID).IsEmpty())
+}
+
+func TestAIAgentRejectsDuplicateEmail(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	handler.AIAgentCreate(app.App, router)
+	admin, err := common.LoginGetUserToken(app.Dao().FindUserByID(1000), app.Conf().AppKey, 60)
+	require.NoError(t, err)
+
+	body := handler.ParamsAIAgentSave{Name: "One", Email: "same@example.org", Enabled: true}
+	flowRequest(t, router, http.MethodPost, "/ai-agents", body, admin, http.StatusOK)
+	flowRequest(t, router, http.MethodPost, "/ai-agents", handler.ParamsAIAgentSave{Name: "Two", Email: "same@example.org", Enabled: true}, admin, http.StatusBadRequest)
+}

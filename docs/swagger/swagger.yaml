@@ -65,6 +65,34 @@ definitions:
     - hour
     - minute
     type: object
+  core.AIAgentPreview:
+    properties:
+      error:
+        type: string
+      in_scope:
+        type: boolean
+      matched_pattern:
+        type: string
+      path:
+        type: string
+      scope_reason:
+        type: string
+      selector:
+        type: string
+      text:
+        type: string
+      text_length:
+        type: integer
+    required:
+    - error
+    - in_scope
+    - matched_pattern
+    - path
+    - scope_reason
+    - selector
+    - text
+    - text_length
+    type: object
   entity.AdminUserDTO:
     properties:
       badge_color:
@@ -403,6 +431,163 @@ definitions:
     - name
     - receive_email
     type: object
+  handler.AIAgentDTO:
+    properties:
+      api_key_set:
+        type: boolean
+      api_type:
+        type: string
+      base_url:
+        type: string
+      content_selector:
+        type: string
+      context_mode:
+        type: string
+      created_at:
+        type: string
+      daily_limit:
+        type: integer
+      disable_thinking:
+        type: boolean
+      draft:
+        type: boolean
+      email:
+        type: string
+      enabled:
+        type: boolean
+      exclude_selectors:
+        items:
+          type: string
+        type: array
+      id:
+        type: integer
+      link:
+        type: string
+      max_context_messages:
+        type: integer
+      max_page_chars:
+        type: integer
+      max_reply_chars:
+        type: integer
+      max_rounds:
+        type: integer
+      max_tokens:
+        type: integer
+      model:
+        type: string
+      name:
+        type: string
+      out_of_scope_reply:
+        type: string
+      path_patterns:
+        items:
+          type: string
+        type: array
+      priority:
+        type: integer
+      prompt:
+        type: string
+      rate_limit_message:
+        type: string
+      site_names:
+        items:
+          type: string
+        type: array
+      trigger_mode:
+        type: string
+      updated_at:
+        type: string
+      user_hourly_limit:
+        type: integer
+      user_id:
+        type: integer
+      wake_words:
+        items:
+          type: string
+        type: array
+    required:
+    - api_key_set
+    - api_type
+    - base_url
+    - content_selector
+    - context_mode
+    - created_at
+    - daily_limit
+    - disable_thinking
+    - draft
+    - email
+    - enabled
+    - exclude_selectors
+    - id
+    - link
+    - max_context_messages
+    - max_page_chars
+    - max_reply_chars
+    - max_rounds
+    - max_tokens
+    - model
+    - name
+    - out_of_scope_reply
+    - path_patterns
+    - priority
+    - prompt
+    - rate_limit_message
+    - site_names
+    - trigger_mode
+    - updated_at
+    - user_hourly_limit
+    - user_id
+    - wake_words
+    type: object
+  handler.AIAgentLogDTO:
+    properties:
+      agent_id:
+        type: integer
+      agent_name:
+        type: string
+      comment_id:
+        type: integer
+      created_at:
+        type: string
+      error:
+        type: string
+      id:
+        type: integer
+      model:
+        type: string
+      page_key:
+        type: string
+      page_url:
+        type: string
+      reply_comment_id:
+        type: integer
+      response:
+        type: string
+      site_name:
+        type: string
+      status:
+        type: string
+      trigger:
+        type: string
+      user_id:
+        type: integer
+    required:
+    - agent_id
+    - agent_name
+    - comment_id
+    - created_at
+    - error
+    - id
+    - model
+    - page_key
+    - page_url
+    - reply_comment_id
+    - response
+    - site_name
+    - status
+    - trigger
+    - user_id
+    type: object
   handler.CookedUserIdentity:
     properties:
       confirmed_at:
@@ -421,6 +606,87 @@ definitions:
     type: object
   handler.Map:
     additionalProperties: true
+    type: object
+  handler.ParamsAIAgentSave:
+    properties:
+      api_key:
+        type: string
+      api_type:
+        type: string
+      base_url:
+        type: string
+      clear_api_key:
+        type: boolean
+      content_selector:
+        type: string
+      context_mode:
+        type: string
+      daily_limit:
+        type: integer
+      disable_thinking:
+        type: boolean
+      draft:
+        type: boolean
+      email:
+        type: string
+      enabled:
+        type: boolean
+      exclude_selectors:
+        items:
+          type: string
+        type: array
+      link:
+        type: string
+      max_context_messages:
+        type: integer
+      max_page_chars:
+        type: integer
+      max_reply_chars:
+        type: integer
+      max_rounds:
+        type: integer
+      max_tokens:
+        type: integer
+      model:
+        type: string
+      name:
+        type: string
+      out_of_scope_reply:
+        type: string
+      path_patterns:
+        items:
+          type: string
+        type: array
+      priority:
+        type: integer
+      prompt:
+        type: string
+      rate_limit_message:
+        type: string
+      site_names:
+        items:
+          type: string
+        type: array
+      trigger_mode:
+        type: string
+      user_hourly_limit:
+        type: integer
+      wake_words:
+        items:
+          type: string
+        type: array
+    required:
+    - email
+    - name
+    type: object
+  handler.ParamsAIAgentTest:
+    properties:
+      site_name:
+        type: string
+      url:
+        type: string
+    required:
+    - url
     type: object
   handler.ParamsAuthSSOExchange:
     properties:
@@ -816,7 +1082,14 @@ definitions:
     type: object
   handler.RequestAuthDataMergeApply:
     properties:
+      code:
+        description: Email verification code for regular users
+        type: string
+      password:
+        description: Current password for administrators
+        type: string
       user_name:
+        description: The signed-in user's name
         type: string
     required:
     - user_name
@@ -881,6 +1154,146 @@ definitions:
     required:
     - new_password
     type: object
+  handler.ResponseAIAgent:
+    properties:
+      api_key_set:
+        type: boolean
+      api_type:
+        type: string
+      base_url:
+        type: string
+      content_selector:
+        type: string
+      context_mode:
+        type: string
+      created_at:
+        type: string
+      daily_limit:
+        type: integer
+      disable_thinking:
+        type: boolean
+      draft:
+        type: boolean
+      email:
+        type: string
+      enabled:
+        type: boolean
+      exclude_selectors:
+        items:
+          type: string
+        type: array
+      id:
+        type: integer
+      link:
+        type: string
+      max_context_messages:
+        type: integer
+      max_page_chars:
+        type: integer
+      max_reply_chars:
+        type: integer
+      max_rounds:
+        type: integer
+      max_tokens:
+        type: integer
+      model:
+        type: string
+      name:
+        type: string
+      out_of_scope_reply:
+        type: string
+      path_patterns:
+        items:
+          type: string
+        type: array
+      priority:
+        type: integer
+      prompt:
+        type: string
+      rate_limit_message:
+        type: string
+      site_names:
+        items:
+          type: string
+        type: array
+      trigger_mode:
+        type: string
+      updated_at:
+        type: string
+      user_hourly_limit:
+        type: integer
+      user_id:
+        type: integer
+      wake_words:
+        items:
+          type: string
+        type: array
+    required:
+    - api_key_set
+    - api_type
+    - base_url
+    - content_selector
+    - context_mode
+    - created_at
+    - daily_limit
+    - disable_thinking
+    - draft
+    - email
+    - enabled
+    - exclude_selectors
+    - id
+    - link
+    - max_context_messages
+    - max_page_chars
+    - max_reply_chars
+    - max_rounds
+    - max_tokens
+    - model
+    - name
+    - out_of_scope_reply
+    - path_patterns
+    - priority
+    - prompt
+    - rate_limit_message
+    - site_names
+    - trigger_mode
+    - updated_at
+    - user_hourly_limit
+    - user_id
+    - wake_words
+    type: object
+  handler.ResponseAIAgentList:
+    properties:
+      agents:
+        items:
+          $ref: '#/definitions/handler.AIAgentDTO'
+        type: array
+      count:
+        type: integer
+      enabled:
+        description: master switch in content.assistant.enabled
+        type: boolean
+      ready:
+        description: a shared model connection is configured
+        type: boolean
+    required:
+    - agents
+    - count
+    - enabled
+    - ready
+    type: object
+  handler.ResponseAIAgentLogList:
+    properties:
+      count:
+        type: integer
+      logs:
+        items:
+          $ref: '#/definitions/handler.AIAgentLogDTO'
+        type: array
+    required:
+    - count
+    - logs
+    type: object
   handler.ResponseAdminUserList:
     properties:
       count:
@@ -904,7 +1317,7 @@ definitions:
       update_votes_count:
         type: integer
       user_token:
-        description: Empty if login user is target user no need to re-login
+        description: The current session token
         type: string
     required:
     - deleted_user_count
@@ -1942,6 +2355,322 @@ info:
   title: Artalk API
   version: "2.0"
 paths:
+  /ai-agents:
+    get:
+      operationId: ListAIAgents
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ResponseAIAgentList'
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: List AI agents
+      tags:
+      - AIAgent
+    post:
+      consumes:
+      - application/json
+      operationId: CreateAIAgent
+      parameters:
+      - description: The agent
+        in: body
+        name: agent
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ParamsAIAgentSave'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ResponseAIAgent'
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Create an AI agent
+      tags:
+      - AIAgent
+  /ai-agents/{id}:
+    delete:
+      operationId: DeleteAIAgent
+      parameters:
+      - description: Agent ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Delete an AI agent
+      tags:
+      - AIAgent
+    put:
+      consumes:
+      - application/json
+      operationId: UpdateAIAgent
+      parameters:
+      - description: Agent ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The agent
+        in: body
+        name: agent
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ParamsAIAgentSave'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ResponseAIAgent'
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Update an AI agent
+      tags:
+      - AIAgent
+  /ai-agents/{id}/test:
+    post:
+      consumes:
+      - application/json
+      operationId: TestAIAgent
+      parameters:
+      - description: Agent ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The URL to inspect
+        in: body
+        name: test
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ParamsAIAgentTest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/core.AIAgentPreview'
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Preview an agent's scope and content selector
+      tags:
+      - AIAgent
+  /ai-agents/logs:
+    delete:
+      operationId: ClearAIAgentLogs
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Clear AI agent logs
+      tags:
+      - AIAgent
+    get:
+      operationId: ListAIAgentLogs
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ResponseAIAgentLogList'
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: List AI agent logs
+      tags:
+      - AIAgent
+  /ai-agents/logs/{id}:
+    delete:
+      operationId: DeleteAIAgentLog
+      parameters:
+      - description: Log ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Delete an AI agent log
+      tags:
+      - AIAgent
   /auth/email/login:
     post:
       consumes:
@@ -2074,8 +2803,7 @@ paths:
       - Auth
   /auth/merge:
     get:
-      description: Get all users with same email, if there are more than one user
-        with same email, need merge
+      description: Check whether guest data can be claimed by the signed-in account.
       operationId: CheckDataMerge
       produces:
       - application/json
@@ -2110,9 +2838,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: This function is to solve the problem of multiple users with the
-        same email address, should be called after user login and then check, and
-        perform data merge.
+      description: Move guest activity to the signed-in account after verifying its
+        email code or, for an administrator, its password.
       operationId: ApplyDataMerge
       parameters:
       - description: The data
@@ -2130,6 +2857,24 @@ paths:
             $ref: '#/definitions/handler.ResponseAuthDataMergeApply'
         "400":
           description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            allOf:
+            - $ref: '#/definitions/handler.Map'
+            - properties:
+                msg:
+                  type: string
+              type: object
+        "429":
+          description: Too Many Requests
           schema:
             allOf:
             - $ref: '#/definitions/handler.Map'
