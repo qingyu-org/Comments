@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
 	"github.com/artalkjs/artalk/v2/internal/entity"
@@ -305,4 +306,158 @@ func TestAIAgentReplyOnlyIgnoresMentionsAndAnswersDirectReplies(t *testing.T) {
 	replies := repliesTo(t, app, reply.ID)
 	require.Len(t, replies, 1)
 	require.Equal(t, "这是AI回复", replies[0].Content)
+}
+
+func TestAIAgentIgnoresPathEscapesOutsideScope(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	var apiCalls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet:
+			_, _ = w.Write([]byte(`<article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			apiCalls++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Path Escape Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/../about", "About", siteName)
+	reader, err := app.Dao().NewUser("Escape Reader", "path-escape-reader@example.org", "")
+	require.NoError(t, err)
+	agent := entity.AIAgent{
+		Name:               "PostAuto",
+		Email:              "post-auto@example.org",
+		Enabled:            true,
+		SiteNames:          siteName,
+		PathPatterns:       "/post/*",
+		TriggerMode:        entity.AIAgentTriggerAuto,
+		Prompt:             "根据页面正文回答。",
+		ContentSelector:    "article",
+		ContextMode:        entity.AIAgentContextThread,
+		MaxContextMessages: 5,
+		MaxRounds:          10,
+		MaxPageChars:       2000,
+		MaxReplyChars:      200,
+		APIType:            "responses",
+		BaseURL:            server.URL + "/v1",
+		AIModel:            "fake-model",
+		MaxTokens:          64,
+		DailyLimit:         10,
+		UserHourlyLimit:    5,
+	}
+	require.NoError(t, app.Dao().CreateAIAgent(&agent))
+
+	comment := entity.Comment{
+		Content:    "这篇写得如何？",
+		PageKey:    "/post/../about",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&comment))
+
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+	service.ReplyToComment(&comment)
+
+	require.Zero(t, apiCalls, "a path escaping /post must not wake the agent")
+	require.Empty(t, repliesTo(t, app, comment.ID))
+}
+
+func TestAIAgentFirstReplyKeepsConcurrentAdminEdits(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	started := make(chan struct{}, 1)
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/post/hello":
+			_, _ = w.Write([]byte(`<article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			started <- struct{}{}
+			<-release
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Concurrent Edit Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/hello", "Hello", siteName)
+	reader, err := app.Dao().NewUser("Edit Reader", "concurrent-edit-reader@example.org", "")
+	require.NoError(t, err)
+	agent := entity.AIAgent{
+		Name:               "EditBot",
+		Email:              "edit-bot@example.org",
+		Enabled:            true,
+		SiteNames:          siteName,
+		PathPatterns:       "/post/*",
+		TriggerMode:        entity.AIAgentTriggerMention,
+		Prompt:             "原始提示词",
+		ContentSelector:    "article",
+		ContextMode:        entity.AIAgentContextThread,
+		MaxContextMessages: 5,
+		MaxRounds:          10,
+		MaxPageChars:       2000,
+		MaxReplyChars:      200,
+		APIType:            "responses",
+		BaseURL:            server.URL + "/v1",
+		AIModel:            "fake-model",
+		MaxTokens:          64,
+		DailyLimit:         10,
+		UserHourlyLimit:    5,
+	}
+	require.NoError(t, app.Dao().CreateAIAgent(&agent))
+
+	comment := entity.Comment{
+		Content:    "@EditBot 这篇文章讲了什么？",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&comment))
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		service.ReplyToComment(&comment)
+	}()
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("model request did not start")
+	}
+
+	// The administrator changes the live configuration while the request runs.
+	require.NoError(t, app.Dao().DB().Model(&entity.AIAgent{}).Where("id = ?", agent.ID).
+		Updates(map[string]any{"enabled": false, "prompt": "管理员修改后的提示词"}).Error)
+	close(release)
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("agent reply did not finish")
+	}
+
+	stored := app.Dao().FindAIAgent(agent.ID)
+	require.False(t, stored.Enabled, "a stale snapshot must not re-enable the agent")
+	require.Equal(t, "管理员修改后的提示词", stored.Prompt, "a stale snapshot must not revert the prompt")
+	require.NotZero(t, stored.UserID, "the first reply must still link the assistant user")
+	require.Len(t, repliesTo(t, app, comment.ID), 1)
 }

@@ -12,6 +12,28 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestAgentScopeNormalizesDotSegmentsBeforeMatching(t *testing.T) {
+	agent := entity.AIAgent{PathPatterns: "/post/*"}
+	for _, tc := range []struct {
+		name    string
+		key     string
+		url     string
+		matched bool
+	}{
+		{"plain page key", "/post/hello", "", true},
+		{"dot segment escapes scope", "/post/../about", "", false},
+		{"current dir segment stays inside", "/post/./hello", "", true},
+		{"encoded parent segment escapes scope", "", "https://example.com/post/%2e%2e/about", false},
+		{"url path stays inside", "", "https://example.com/post/hello", true},
+		{"backslash parent segment escapes scope", `\post\..\about`, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			page := entity.Page{Key: tc.key, SiteName: "Blog"}
+			assert.Equal(t, tc.matched, matchAgentScope(agent, page, tc.url).Matched)
+		})
+	}
+}
+
 func TestMatchAgentPath(t *testing.T) {
 	tests := []struct {
 		pattern   string
@@ -28,6 +50,8 @@ func TestMatchAgentPath(t *testing.T) {
 		{"/blog/*/comments", "/blog/a/b/comments", true},
 		{"regex:^/api/v[0-9]+/", "/api/v2/users", true},
 		{"regex:^/api/v[0-9]+/", "/api/latest/users", false},
+		{"regex:^/post/[0-9]{1,3}$", "/post/12", true},
+		{"regex:^/post/[0-9]{1,3}$", "/post/1234", false},
 	}
 	for _, tt := range tests {
 		assert.Equal(t, tt.matched, matchAgentPath(tt.pattern, tt.candidate), "%s ~ %s", tt.pattern, tt.candidate)
@@ -69,6 +93,9 @@ func TestMentionsAgent(t *testing.T) {
 func TestSplitAgentList(t *testing.T) {
 	assert.Equal(t, []string{"/post/*", "/docs/*", "/news/*"}, splitAgentList("/post/*\n/docs/*, /news/*;\n"))
 	assert.Empty(t, splitAgentList(" , \n"))
+	// Commas inside a regex quantifier belong to the rule.
+	assert.Equal(t, []string{"regex:^/post/[0-9]{1,3}$"}, splitAgentList("regex:^/post/[0-9]{1,3}$"))
+	assert.Equal(t, []string{"/a/*", "regex:^/b/[0-9]{2,4}$"}, splitAgentList("/a/*\nregex:^/b/[0-9]{2,4}$"))
 }
 
 func TestFetchPageTextForAgentFallback(t *testing.T) {

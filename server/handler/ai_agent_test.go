@@ -29,7 +29,7 @@ func TestAIAgentCRUDAndPreview(t *testing.T) {
 	create := handler.ParamsAIAgentSave{
 		Name:               "Post helper",
 		Email:              "post-agent@example.org",
-		Enabled:            true,
+		Enabled:            ptrBool(true),
 		SiteNames:          []string{"Site A"},
 		PathPatterns:       []string{"/post/*"},
 		OutOfScopeReply:    "这里不归我管",
@@ -84,7 +84,7 @@ func TestAIAgentCRUDAndPreview(t *testing.T) {
 	require.False(t, outside.InScope)
 
 	update := create
-	update.Enabled = false
+	update.Enabled = ptrBool(false)
 	update.PathPatterns = []string{"/post/*", "/docs/*"}
 	var updated handler.ResponseAIAgent
 	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPut, fmt.Sprintf("/ai-agents/%d", created.ID), update, admin, http.StatusOK), &updated))
@@ -102,7 +102,62 @@ func TestAIAgentRejectsDuplicateEmail(t *testing.T) {
 	admin, err := common.LoginGetUserToken(app.Dao().FindUserByID(1000), app.Conf().AppKey, 60)
 	require.NoError(t, err)
 
-	body := handler.ParamsAIAgentSave{Name: "One", Email: "same@example.org", Enabled: true}
+	body := handler.ParamsAIAgentSave{Name: "One", Email: "same@example.org", Enabled: ptrBool(true)}
 	flowRequest(t, router, http.MethodPost, "/ai-agents", body, admin, http.StatusOK)
-	flowRequest(t, router, http.MethodPost, "/ai-agents", handler.ParamsAIAgentSave{Name: "Two", Email: "same@example.org", Enabled: true}, admin, http.StatusBadRequest)
+	flowRequest(t, router, http.MethodPost, "/ai-agents", handler.ParamsAIAgentSave{Name: "Two", Email: "same@example.org", Enabled: ptrBool(true)}, admin, http.StatusBadRequest)
+}
+
+func TestAIAgentCreateKeepsRegexQuantifier(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	handler.AIAgentCreate(app.App, router)
+	admin, err := common.LoginGetUserToken(app.Dao().FindUserByID(1000), app.Conf().AppKey, 60)
+	require.NoError(t, err)
+
+	const rule = "regex:^/post/[0-9]{1,3}$"
+	body := handler.ParamsAIAgentSave{
+		Name:         "Regex",
+		Email:        "regex-agent@example.org",
+		PathPatterns: []string{rule},
+	}
+	var created handler.ResponseAIAgent
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, "/ai-agents", body, admin, http.StatusOK), &created))
+	require.Equal(t, []string{rule}, created.PathPatterns)
+	require.Equal(t, rule, app.Dao().FindAIAgent(created.ID).PathPatterns)
+}
+
+func TestAIAgentCreatePreservesExplicitZeroValues(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	handler.AIAgentCreate(app.App, router)
+	admin, err := common.LoginGetUserToken(app.Dao().FindUserByID(1000), app.Conf().AppKey, 60)
+	require.NoError(t, err)
+
+	body := handler.ParamsAIAgentSave{
+		Name:        "Paused",
+		Email:       "paused@example.org",
+		Enabled:     ptrBool(false),
+		TriggerMode: "auto",
+		MaxRounds:   0,
+	}
+	var created handler.ResponseAIAgent
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, "/ai-agents", body, admin, http.StatusOK), &created))
+	require.False(t, created.Enabled)
+	require.Zero(t, created.MaxRounds)
+
+	stored := app.Dao().FindAIAgent(created.ID)
+	require.False(t, stored.Enabled)
+	require.Zero(t, stored.MaxRounds)
+
+	// Omitting the flag keeps the documented enabled-by-default behavior.
+	body.Name = "Default On"
+	body.Email = "default-on@example.org"
+	body.Enabled = nil
+	var defaults handler.ResponseAIAgent
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, "/ai-agents", body, admin, http.StatusOK), &defaults))
+	require.True(t, defaults.Enabled)
+}
+
+func ptrBool(value bool) *bool {
+	return &value
 }

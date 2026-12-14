@@ -16,45 +16,45 @@ import (
 // AIAgentDTO is the admin view of an agent. Lists are expanded for the console
 // and the API key itself is never returned.
 type AIAgentDTO struct {
-	ID                 uint       `json:"id"`
-	Name               string     `json:"name"`
-	Email              string     `json:"email"`
-	Link               string     `json:"link"`
-	Enabled            bool       `json:"enabled"`
-	Priority           int        `json:"priority"`
-	SiteNames          []string   `json:"site_names"`
-	PathPatterns       []string   `json:"path_patterns"`
-	OutOfScopeReply    string     `json:"out_of_scope_reply"`
-	TriggerMode        string     `json:"trigger_mode"`
-	WakeWords          []string   `json:"wake_words"`
-	Prompt             string     `json:"prompt"`
-	ContentSelector    string     `json:"content_selector"`
-	ExcludeSelectors   []string   `json:"exclude_selectors"`
-	ContextMode        string     `json:"context_mode"`
-	MaxContextMessages int        `json:"max_context_messages"`
-	MaxRounds          int        `json:"max_rounds"`
-	MaxPageChars       int        `json:"max_page_chars"`
-	MaxReplyChars      int        `json:"max_reply_chars"`
-	Draft              bool       `json:"draft"`
-	APIType            string     `json:"api_type"`
-	BaseURL            string     `json:"base_url"`
-	APIKeySet          bool       `json:"api_key_set"`
-	Model              string     `json:"model"`
-	MaxTokens          int        `json:"max_tokens"`
-	DisableThinking    *bool      `json:"disable_thinking"`
-	DailyLimit         int        `json:"daily_limit"`
-	UserHourlyLimit    int        `json:"user_hourly_limit"`
-	RateLimitMessage   string     `json:"rate_limit_message"`
-	UserID             uint       `json:"user_id"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID                 uint      `json:"id"`
+	Name               string    `json:"name"`
+	Email              string    `json:"email"`
+	Link               string    `json:"link"`
+	Enabled            bool      `json:"enabled"`
+	Priority           int       `json:"priority"`
+	SiteNames          []string  `json:"site_names"`
+	PathPatterns       []string  `json:"path_patterns"`
+	OutOfScopeReply    string    `json:"out_of_scope_reply"`
+	TriggerMode        string    `json:"trigger_mode"`
+	WakeWords          []string  `json:"wake_words"`
+	Prompt             string    `json:"prompt"`
+	ContentSelector    string    `json:"content_selector"`
+	ExcludeSelectors   []string  `json:"exclude_selectors"`
+	ContextMode        string    `json:"context_mode"`
+	MaxContextMessages int       `json:"max_context_messages"`
+	MaxRounds          int       `json:"max_rounds"`
+	MaxPageChars       int       `json:"max_page_chars"`
+	MaxReplyChars      int       `json:"max_reply_chars"`
+	Draft              bool      `json:"draft"`
+	APIType            string    `json:"api_type"`
+	BaseURL            string    `json:"base_url"`
+	APIKeySet          bool      `json:"api_key_set"`
+	Model              string    `json:"model"`
+	MaxTokens          int       `json:"max_tokens"`
+	DisableThinking    *bool     `json:"disable_thinking"`
+	DailyLimit         int       `json:"daily_limit"`
+	UserHourlyLimit    int       `json:"user_hourly_limit"`
+	RateLimitMessage   string    `json:"rate_limit_message"`
+	UserID             uint      `json:"user_id"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
 }
 
 type ParamsAIAgentSave struct {
 	Name               string   `json:"name" validate:"required"`
 	Email              string   `json:"email" validate:"required"`
 	Link               string   `json:"link" validate:"optional"`
-	Enabled            bool     `json:"enabled" validate:"optional"`
+	Enabled            *bool    `json:"enabled" validate:"optional"`
 	Priority           int      `json:"priority" validate:"optional"`
 	SiteNames          []string `json:"site_names" validate:"optional"`
 	PathPatterns       []string `json:"path_patterns" validate:"optional"`
@@ -292,7 +292,7 @@ type AIAgentLogDTO struct {
 }
 
 type ResponseAIAgentLogList struct {
-	Total int64            `json:"count"`
+	Total int64           `json:"count"`
 	Logs  []AIAgentLogDTO `json:"logs"`
 }
 
@@ -495,7 +495,13 @@ func applyAIAgentParams(app *core.App, agent *entity.AIAgent, p ParamsAIAgentSav
 	agent.Name = name
 	agent.Email = email
 	agent.Link = strings.TrimSpace(p.Link)
-	agent.Enabled = p.Enabled
+	if p.Enabled != nil {
+		agent.Enabled = *p.Enabled
+	} else if create {
+		// An omitted flag keeps the previous "enabled by default" contract;
+		// an explicit false must survive the save.
+		agent.Enabled = true
+	}
 	agent.Priority = p.Priority
 	agent.SiteNames = strings.Join(sites, "\n")
 	agent.PathPatterns = strings.Join(patterns, "\n")
@@ -561,13 +567,28 @@ func checkAgentIdentity(app *core.App, name, email string) error {
 }
 
 func splitLines(value string) []string {
-	fields := strings.FieldsFunc(value, func(r rune) bool {
-		return r == '\n' || r == '\r' || r == ',' || r == ';'
-	})
-	result := make([]string, 0, len(fields))
-	for _, field := range fields {
-		if field = strings.TrimSpace(field); field != "" {
-			result = append(result, field)
+	result := []string{}
+	add := func(item string) {
+		if item = strings.TrimSpace(item); item != "" {
+			result = append(result, item)
+		}
+	}
+	for _, line := range strings.FieldsFunc(value, func(r rune) bool {
+		return r == '\n' || r == '\r'
+	}) {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		// A regex rule owns its commas, e.g. a {1,3} quantifier.
+		if strings.HasPrefix(line, "regex:") {
+			add(line)
+			continue
+		}
+		for _, item := range strings.FieldsFunc(line, func(r rune) bool {
+			return r == ',' || r == ';'
+		}) {
+			add(item)
 		}
 	}
 	return result

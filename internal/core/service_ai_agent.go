@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 	"regexp"
 	"strings"
 	"sync"
@@ -15,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/artalkjs/artalk/v2/internal/config"
+	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/log"
 	"golang.org/x/net/html"
@@ -221,7 +223,112 @@ func (s *AIAgentService) seedDefaultAgent() {
 		log.Errorf("[AIAgent] seed default agent failed: %v", err)
 		return
 	}
+	// Bind the account the legacy assistant already used, so direct replies to
+	// historical assistant comments keep waking the seeded agent.
+	s.bindLegacyAssistantUser(&agent)
 	log.Infof("[AIAgent] imported the legacy assistant as agent #%d (%s)", agent.ID, agent.Name)
+}
+
+// bindLegacyAssistantUser links the seeded default agent to the account the old
+// single-assistant service used. It accepts an unambiguous profile with the
+// agent's name and email; databases that predate the assistant flag must also
+// match the configured link. Login or linked identities are never adopted.
+func (s *AIAgentService) bindLegacyAssistantUser(agent *entity.AIAgent) {
+	if agent == nil || agent.ID == 0 || agent.UserID != 0 {
+		return
+	}
+	users, err := dao.QueryUsersByEmail(s.app.Dao().DB(), agent.Email)
+	if err != nil {
+		log.Errorf("[AIAgent] find legacy assistant user: %v", err)
+		return
+	}
+	var matches []entity.User
+	for _, user := range users {
+		if !assistantAgentUserMatches(*agent, user) || !s.assistantIdentityUsable(user) {
+			continue
+		}
+		if !user.IsAIAssistant && strings.TrimSpace(agent.Link) != strings.TrimSpace(user.Link) {
+			continue
+		}
+		if other := s.app.Dao().FindAIAgentByUserID(user.ID); !other.IsEmpty() && other.ID != agent.ID {
+			continue
+		}
+		matches = append(matches, user)
+	}
+	if len(matches) != 1 {
+		return
+	}
+	user := matches[0]
+	if err := s.markAssistantUser(user); err != nil {
+		log.Errorf("[AIAgent] mark legacy assistant user %d: %v", user.ID, err)
+		return
+	}
+	if err := s.app.Dao().BindAIAgentUser(agent, user.ID); err != nil {
+		log.Errorf("[AIAgent] bind legacy assistant user %d: %v", user.ID, err)
+		return
+	}
+	agent.UserID = user.ID
+}
+
+// resolveAssistantAgent recovers the agent that owns a historical assistant
+// account whose link column was never written, e.g. databases seeded before the
+// migration started binding the legacy identity.
+func (s *AIAgentService) resolveAssistantAgent(user entity.User) entity.AIAgent {
+	if user.IsEmpty() || !user.IsAIAssistant || !s.assistantIdentityUsable(user) {
+		return entity.AIAgent{}
+	}
+	var matches []entity.AIAgent
+	for _, agent := range s.app.Dao().FindEnabledAIAgents() {
+		if !assistantAgentUserMatches(agent, user) {
+			continue
+		}
+		if agent.UserID != 0 && agent.UserID != user.ID {
+			continue
+		}
+		matches = append(matches, agent)
+	}
+	if len(matches) != 1 {
+		return entity.AIAgent{}
+	}
+	agent := matches[0]
+	if agent.UserID != user.ID {
+		if err := s.app.Dao().BindAIAgentUser(&agent, user.ID); err != nil {
+			log.Errorf("[AIAgent] bind resolved assistant user %d: %v", user.ID, err)
+			return entity.AIAgent{}
+		}
+		agent.UserID = user.ID
+	}
+	return agent
+}
+
+// assistantAgentUserMatches compares the configured identity with a stored
+// profile. The leading @ of a wake-word name is not part of the account name.
+func assistantAgentUserMatches(agent entity.AIAgent, user entity.User) bool {
+	name := strings.TrimLeft(strings.TrimSpace(agent.Name), "@")
+	return name != "" &&
+		name == strings.TrimSpace(user.Name) &&
+		strings.EqualFold(strings.TrimSpace(agent.Email), strings.TrimSpace(user.Email))
+}
+
+// assistantIdentityUsable reports whether the profile may still be adopted as
+// an assistant. Anything that can authenticate has an owner elsewhere.
+func (s *AIAgentService) assistantIdentityUsable(user entity.User) bool {
+	if user.IsEmpty() || user.IsAdmin || strings.TrimSpace(user.Password) != "" {
+		return false
+	}
+	return !s.userHasAuthIdentity(user.ID)
+}
+
+func (s *AIAgentService) markAssistantUser(user entity.User) error {
+	if user.IsAIAssistant {
+		return nil
+	}
+	if err := s.app.Dao().DB().Model(&entity.User{}).Where("id = ?", user.ID).
+		Update("is_ai_assistant", true).Error; err != nil {
+		return err
+	}
+	s.app.Dao().CacheAction(func(cache *dao.DaoCache) { cache.UserCacheDel(&user) })
+	return nil
 }
 
 // ReplyToComment handles a matching comment after the normal comment jobs.
@@ -263,7 +370,13 @@ func (s *AIAgentService) candidatesFor(comment *entity.Comment, page entity.Page
 	if comment.Rid != 0 {
 		parent := s.app.Dao().FindComment(comment.Rid)
 		if !parent.IsEmpty() {
-			if agent := s.app.Dao().FindAIAgentByUserID(parent.UserID); !agent.IsEmpty() && agent.Enabled {
+			agent := s.app.Dao().FindAIAgentByUserID(parent.UserID)
+			if agent.IsEmpty() {
+				// Older databases may hold assistant comments whose user was
+				// never linked to the seeded agent.
+				agent = s.resolveAssistantAgent(s.app.Dao().FindUserByID(parent.UserID))
+			}
+			if !agent.IsEmpty() && agent.Enabled {
 				return []aiAgentCandidate{{Agent: agent, Explicit: true}}
 			}
 		}
@@ -513,10 +626,10 @@ func (s *AIAgentService) assistantUser(agent *entity.AIAgent) (entity.User, erro
 		user.IsAIAssistant = true
 	}
 	if agent.UserID != user.ID {
-		agent.UserID = user.ID
-		if err := s.app.Dao().UpdateAIAgent(agent); err != nil {
+		if err := s.app.Dao().BindAIAgentUser(agent, user.ID); err != nil {
 			return entity.User{}, fmt.Errorf("link agent user: %w", err)
 		}
+		agent.UserID = user.ID
 	}
 	s.identities[agent.ID] = aiAgentIdentity{userID: user.ID, key: key}
 	return user, nil
@@ -1098,18 +1211,17 @@ func matchAgentScope(agent entity.AIAgent, page entity.Page, pageURL string) aiA
 func agentPathCandidates(page entity.Page, pageURL string) []string {
 	seen := make(map[string]bool)
 	var candidates []string
-	var add func(string)
-	add = func(value string) {
-		value = strings.TrimSpace(value)
-		if value == "" || seen[value] {
+	add := func(value string) {
+		value = normalizeAgentPath(value)
+		if value == "" {
 			return
 		}
-		seen[value] = true
-		candidates = append(candidates, value)
-		if strings.HasPrefix(value, "/") {
-			add(strings.TrimPrefix(value, "/"))
-		} else {
-			add("/" + value)
+		for _, candidate := range []string{value, strings.TrimPrefix(value, "/")} {
+			if candidate == "" || seen[candidate] {
+				continue
+			}
+			seen[candidate] = true
+			candidates = append(candidates, candidate)
 		}
 	}
 	if page.Key != "" {
@@ -1117,11 +1229,40 @@ func agentPathCandidates(page entity.Page, pageURL string) []string {
 	}
 	if pageURL != "" {
 		add(pageURL)
-		if u, err := url.Parse(pageURL); err == nil {
-			add(u.Path)
-		}
 	}
 	return candidates
+}
+
+// normalizeAgentPath resolves dot segments and percent escapes before scope
+// matching. Otherwise a page key such as /post/../about would satisfy /post/*
+// while the browser and fetch target /about.
+func normalizeAgentPath(value string) string {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return ""
+	}
+	if parsed, err := url.Parse(value); err == nil {
+		if parsed.Scheme != "" || parsed.Host != "" || parsed.RawQuery != "" || parsed.Fragment != "" {
+			value = parsed.Path
+			if value == "" {
+				value = parsed.EscapedPath()
+			}
+		}
+	}
+	if decoded, err := url.PathUnescape(value); err == nil {
+		value = decoded
+	}
+	// Treat backslashes as separators so Windows-style keys cannot bypass a
+	// slash-based rule.
+	value = strings.ReplaceAll(value, "\\", "/")
+	if !strings.HasPrefix(value, "/") {
+		value = "/" + value
+	}
+	value = path.Clean(value)
+	if value == "." {
+		return ""
+	}
+	return value
 }
 
 func matchAgentPath(pattern, candidate string) bool {
@@ -1172,18 +1313,33 @@ func renderAgentText(template string, agent entity.AIAgent, page entity.Page, pa
 }
 
 func splitAgentList(value string) []string {
-	fields := strings.FieldsFunc(value, func(r rune) bool {
-		return r == '\n' || r == '\r' || r == ',' || r == ';'
-	})
-	seen := make(map[string]bool, len(fields))
-	result := make([]string, 0, len(fields))
-	for _, field := range fields {
-		field = strings.TrimSpace(field)
-		if field == "" || seen[field] {
+	seen := make(map[string]bool)
+	var result []string
+	add := func(item string) {
+		item = strings.TrimSpace(item)
+		if item == "" || seen[item] {
+			return
+		}
+		seen[item] = true
+		result = append(result, item)
+	}
+	for _, line := range strings.FieldsFunc(value, func(r rune) bool {
+		return r == '\n' || r == '\r'
+	}) {
+		line = strings.TrimSpace(line)
+		if line == "" {
 			continue
 		}
-		seen[field] = true
-		result = append(result, field)
+		// A regex rule owns its commas, e.g. a {1,3} quantifier.
+		if strings.HasPrefix(line, "regex:") {
+			add(line)
+			continue
+		}
+		for _, item := range strings.FieldsFunc(line, func(r rune) bool {
+			return r == ',' || r == ';'
+		}) {
+			add(item)
+		}
 	}
 	return result
 }

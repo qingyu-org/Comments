@@ -18,6 +18,17 @@ func (dao *Dao) UpdateAIAgent(agent *entity.AIAgent) error {
 	return dao.DB().Save(agent).Error
 }
 
+// BindAIAgentUser links an agent to its assistant user. Only the link column is
+// written: a reply may run for a while, and saving the whole agent snapshot
+// afterwards would revert configuration an administrator changed meanwhile.
+func (dao *Dao) BindAIAgentUser(agent *entity.AIAgent, userID uint) error {
+	if agent == nil || agent.ID == 0 || userID == 0 || agent.UserID == userID {
+		return nil
+	}
+	return dao.DB().Model(&entity.AIAgent{}).Where("id = ?", agent.ID).
+		Update("user_id", userID).Error
+}
+
 func (dao *Dao) DeleteAIAgent(agent *entity.AIAgent) error {
 	return dao.DB().Delete(agent).Error
 }
