@@ -446,6 +446,12 @@ func (s *AIAgentService) handleCandidate(candidate aiAgentCandidate, comment *en
 	scope := matchAgentScope(agent, page, pageURL)
 	trigger := agentTriggerFor(comment, agent, candidate.Explicit)
 
+	// A fixed out-of-scope reply and a model reply share this guard: a
+	// redelivered event must not post twice.
+	if s.hasReply(agent, comment) {
+		return
+	}
+
 	if !scope.Matched {
 		if !candidate.Explicit {
 			return // automatic agents stay silent outside their scope
@@ -461,9 +467,6 @@ func (s *AIAgentService) handleCandidate(candidate aiAgentCandidate, comment *en
 		return
 	}
 
-	if s.hasReply(agent, comment) {
-		return
-	}
 	if agent.MaxRounds > 0 && s.agentRepliesInThread(agent, comment) >= agent.MaxRounds {
 		s.record(agent, comment, nil, trigger, entity.AIAssistantLogStatusRoundLimit, "", "maximum rounds reached")
 		return

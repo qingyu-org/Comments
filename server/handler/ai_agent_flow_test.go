@@ -103,6 +103,11 @@ func TestAIAgentFlowScopesAndReplies(t *testing.T) {
 	var fixed entity.Comment
 	require.NoError(t, app.Dao().DB().Where("rid = ?", outOfScope.ID).First(&fixed).Error)
 	require.Equal(t, "这里不归我管", fixed.Content)
+
+	// A redelivered event must not post the fixed reply twice.
+	service.ReplyToComment(&outOfScope)
+	require.Equal(t, 1, apiCalls)
+	require.Len(t, repliesTo(t, app, outOfScope.ID), 1)
 }
 
 func TestAIAgentAutoScopeFilterRunsBeforePerCommentLimit(t *testing.T) {
