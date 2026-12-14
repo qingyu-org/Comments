@@ -208,3 +208,101 @@ func repliesTo(t *testing.T, app *test.TestApp, commentID uint) []entity.Comment
 	require.NoError(t, app.Dao().DB().Where("rid = ?", commentID).Order("id").Find(&replies).Error)
 	return replies
 }
+
+func TestAIAgentReplyOnlyIgnoresMentionsAndAnswersDirectReplies(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	var apiCalls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/post/hello":
+			_, _ = w.Write([]byte(`<article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			apiCalls++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Reply Only Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/hello", "Hello", siteName)
+	reader, err := app.Dao().NewUser("Reply Reader", "reply-only-reader@example.org", "")
+	require.NoError(t, err)
+
+	agent := entity.AIAgent{
+		Name:               "ReplyOnly",
+		Email:              "reply-only@example.org",
+		Enabled:            true,
+		SiteNames:          siteName,
+		PathPatterns:       "/post/*",
+		TriggerMode:        entity.AIAgentTriggerReply,
+		Prompt:             "根据页面正文回答。",
+		ContentSelector:    "article",
+		ContextMode:        entity.AIAgentContextThread,
+		MaxContextMessages: 5,
+		MaxRounds:          10,
+		MaxPageChars:       2000,
+		MaxReplyChars:      200,
+		APIType:            "responses",
+		BaseURL:            server.URL + "/v1",
+		AIModel:            "fake-model",
+		MaxTokens:          64,
+		DailyLimit:         10,
+		UserHourlyLimit:    5,
+	}
+	require.NoError(t, app.Dao().CreateAIAgent(&agent))
+
+	// A reply-only agent can only be woken by a reply to one of its comments,
+	// so give it the identity and comment a first reply would target.
+	assistant, err := app.Dao().NewUser(agent.Name, agent.Email, "")
+	require.NoError(t, err)
+	require.NoError(t, app.Dao().DB().Model(&assistant).Update("is_ai_assistant", true).Error)
+	agent.UserID = assistant.ID
+	require.NoError(t, app.Dao().UpdateAIAgent(&agent))
+
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+
+	mention := entity.Comment{
+		Content:    "@ReplyOnly 在吗？",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&mention))
+	service.ReplyToComment(&mention)
+
+	require.Zero(t, apiCalls, "a reply-only agent must ignore root mentions")
+	require.Empty(t, repliesTo(t, app, mention.ID), "a reply-only agent must not reply to a mention")
+
+	agentComment := entity.Comment{
+		Content:    "我在这里",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     assistant.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&agentComment))
+	reply := entity.Comment{
+		Content:    "继续说说",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		Rid:        agentComment.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&reply))
+	service.ReplyToComment(&reply)
+
+	require.Equal(t, 1, apiCalls)
+	replies := repliesTo(t, app, reply.ID)
+	require.Len(t, replies, 1)
+	require.Equal(t, "这是AI回复", replies[0].Content)
+}

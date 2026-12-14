@@ -278,6 +278,11 @@ func (s *AIAgentService) candidatesFor(comment *entity.Comment, page entity.Page
 	seen := make(map[uint]bool, len(agents))
 	candidates := make([]aiAgentCandidate, 0, len(agents))
 	for _, agent := range agents {
+		// Reply-only agents must not wake on mentions; their direct-reply path
+		// is handled above.
+		if agent.TriggerMode == entity.AIAgentTriggerReply {
+			continue
+		}
 		if mentionsAgent(comment.Content, agent) {
 			candidates = append(candidates, aiAgentCandidate{Agent: agent, Explicit: true})
 			seen[agent.ID] = true
