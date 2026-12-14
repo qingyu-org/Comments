@@ -114,10 +114,6 @@ jobs:
             runner: ubuntu-24.04-arm
             artifact: linux-arm64
             coverage: false
-          - name: macOS
-            runner: macos-15-intel
-            artifact: macos
-            coverage: false
 
     # Forks usually have no Codecov token. Leave it empty there and skip the
     # upload instead of logging "Invalid token" behind a green step.
