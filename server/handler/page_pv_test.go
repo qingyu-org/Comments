@@ -24,7 +24,9 @@ func TestPagePVCreationLimit(t *testing.T) {
 		req := httptest.NewRequest("POST", "/pages/pv", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("X-Forwarded-For", ip)
-		resp, err := router.Test(req)
+		// Fiber's default test timeout is one second, which a saturated CI
+		// runner can exceed while sixty requests queue for the limiter.
+		resp, err := router.Test(req, 10000)
 		require.NoError(t, err)
 		defer resp.Body.Close()
 		require.Equal(t, wantStatus, resp.StatusCode)

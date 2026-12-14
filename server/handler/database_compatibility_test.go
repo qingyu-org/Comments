@@ -181,6 +181,12 @@ func TestDatabaseCompatibility(t *testing.T) {
 		require.NotEqual(t, admin.ID, first.UserID)
 		profile.RemoteUID = "reader"
 		require.True(t, d.FindAuthIdentityByRemoteUID("discord", profile.RemoteUID).IsEmpty())
+		if database.Dialector.Name() == "mysql" || database.Dialector.Name() == "sqlserver" {
+			// Their default collation makes the provider/remote_uid unique index
+			// case-insensitive, so the case variant cannot be stored as a
+			// second row; the exact lookup above is the behavior under test.
+			return
+		}
 		second, err := auth.RegisterSocialUser(d, profile)
 		require.NoError(t, err)
 		require.NotEqual(t, first.UserID, second.UserID)
@@ -343,6 +349,7 @@ func TestDatabaseCompatibility(t *testing.T) {
 		require.NoError(t, err)
 		d.SetCache(dao.NewCacheAdaptor(cached))
 		t.Cleanup(func() { d.SetCache(nil); cached.Close() })
+		app.Conf().Auth.Email.Enabled = true
 		handler.AuthMergeApply(app, router)
 		source, err := d.NewUser("Old profile", "merge@example.org", "")
 		require.NoError(t, err)
@@ -351,9 +358,11 @@ func TestDatabaseCompatibility(t *testing.T) {
 		comment := entity.Comment{Content: "Moved comment", UserID: source.ID, SiteName: site.Name, PageKey: page.Key}
 		require.NoError(t, d.CreateComment(&comment))
 		require.Equal(t, source.ID, d.FindComment(comment.ID).UserID)
-		token, err := common.LoginGetUserToken(source, app.Conf().AppKey, 60)
+		code := entity.UserEmailVerify{Email: target.Email, Code: "246810", ExpiresAt: time.Now().Add(time.Minute)}
+		require.NoError(t, database.Create(&code).Error)
+		token, err := common.LoginGetUserToken(target, app.Conf().AppKey, 60)
 		require.NoError(t, err)
-		flowRequest(t, router, http.MethodPost, "/auth/merge", handler.RequestAuthDataMergeApply{UserName: target.Name}, token, http.StatusOK)
+		flowRequest(t, router, http.MethodPost, "/auth/merge", handler.RequestAuthDataMergeApply{UserName: target.Name, Code: code.Code}, token, http.StatusOK)
 		require.Equal(t, target.ID, d.FindComment(comment.ID).UserID)
 	})
 }

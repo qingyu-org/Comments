@@ -50,9 +50,18 @@ jobs:
       #   run: docker load -i ${CACHE_DIR}/go-cross.tar
 
       - name: Setup git-chglog
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -sL $(curl -s https://api.github.com/repos/git-chglog/git-chglog/releases/latest \
-            | grep -oP '"https://.+linux_amd64.tar.gz"' | tr -d \") | tar -C /usr/local/bin -xz git-chglog
+          URL="$(curl -sSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/git-chglog/git-chglog/releases/latest \
+            | grep -o 'https://[^"]*linux_amd64\.tar\.gz' | head -n 1)"
+          if [ -z "$URL" ]; then
+            # Keep releases buildable when the API is rate limited.
+            URL="https://github.com/git-chglog/git-chglog/releases/download/v0.15.4/git-chglog_0.15.4_linux_amd64.tar.gz"
+          fi
+          echo "Installing git-chglog from $URL"
+          curl -sSL "$URL" | tar -C /usr/local/bin -xz git-chglog
           git-chglog --version
 
       - name: Pre Build
