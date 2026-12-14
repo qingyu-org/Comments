@@ -180,8 +180,9 @@ func TestAIAgentAutoScopeFilterRunsBeforePerCommentLimit(t *testing.T) {
 	require.Equal(t, "这是AI回复", replies[0].Content)
 	require.Equal(t, "AutoPost", app.Dao().FindAIAgentByUserID(replies[0].UserID).Name)
 
-	// An explicit mention still wakes its agent outside the path scope and gets
-	// the fixed reply, while the automatic in-scope agent keeps replying too.
+	// An explicit mention wakes its agent outside the path scope and gets the
+	// fixed reply; automatic agents stay silent because one comment gets one
+	// reply.
 	mention := entity.Comment{
 		Content:    "@AutoA 你怎么看？",
 		PageKey:    "/post/hello",
@@ -192,15 +193,104 @@ func TestAIAgentAutoScopeFilterRunsBeforePerCommentLimit(t *testing.T) {
 	require.NoError(t, app.Dao().CreateComment(&mention))
 	service.ReplyToComment(&mention)
 
+	require.Equal(t, 1, apiCalls)
+	replies = repliesTo(t, app, mention.ID)
+	require.Len(t, replies, 1)
+	require.Equal(t, "AutoA 不归我管", replies[0].Content)
+	require.Equal(t, "AutoA", app.Dao().FindAIAgentByUserID(replies[0].UserID).Name)
+}
+
+func TestAIAgentPriorityPicksOneReply(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	var apiCalls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/post/hello":
+			_, _ = w.Write([]byte(`<article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			apiCalls++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Priority Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/hello", "Hello", siteName)
+	reader, err := app.Dao().NewUser("Priority Reader", "priority-reader@example.org", "")
+	require.NoError(t, err)
+
+	createAgent := func(name string, priority int) entity.AIAgent {
+		agent := entity.AIAgent{
+			Name:               name,
+			Email:              strings.ToLower(name) + "@example.org",
+			Enabled:            true,
+			Priority:           priority,
+			SiteNames:          siteName,
+			PathPatterns:       "/post/*",
+			TriggerMode:        entity.AIAgentTriggerAuto,
+			Prompt:             "根据页面正文回答。",
+			ContentSelector:    "article",
+			ContextMode:        entity.AIAgentContextThread,
+			MaxContextMessages: 5,
+			MaxRounds:          10,
+			MaxPageChars:       2000,
+			MaxReplyChars:      200,
+			APIType:            "responses",
+			BaseURL:            server.URL + "/v1",
+			AIModel:            "fake-model",
+			MaxTokens:          64,
+			DailyLimit:         10,
+			UserHourlyLimit:    5,
+		}
+		require.NoError(t, app.Dao().CreateAIAgent(&agent))
+		return agent
+	}
+	createAgent("AutoLow", 1)
+	high := createAgent("AutoHigh", 10)
+
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+
+	// Both automatic agents match the page; only the higher priority one answers.
+	comment := entity.Comment{
+		Content:    "写得很详细",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&comment))
+	service.ReplyToComment(&comment)
+
+	require.Equal(t, 1, apiCalls)
+	replies := repliesTo(t, app, comment.ID)
+	require.Len(t, replies, 1)
+	require.Equal(t, "AutoHigh", app.Dao().FindAIAgentByUserID(replies[0].UserID).Name)
+	require.Equal(t, app.Dao().FindAIAgent(high.ID).UserID, replies[0].UserID)
+
+	// Two explicit mentions also resolve to exactly one agent: the higher
+	// priority one, by the stable priority/id ordering.
+	mention := entity.Comment{
+		Content:    "@AutoLow @AutoHigh 你们怎么看？",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&mention))
+	service.ReplyToComment(&mention)
+
 	require.Equal(t, 2, apiCalls)
 	replies = repliesTo(t, app, mention.ID)
-	require.Len(t, replies, 2)
-	byAgent := map[string]string{}
-	for _, reply := range replies {
-		byAgent[app.Dao().FindAIAgentByUserID(reply.UserID).Name] = reply.Content
-	}
-	require.Equal(t, "AutoA 不归我管", byAgent["AutoA"])
-	require.Equal(t, "这是AI回复", byAgent["AutoPost"])
+	require.Len(t, replies, 1)
+	require.Equal(t, "AutoHigh", app.Dao().FindAIAgentByUserID(replies[0].UserID).Name)
 }
 
 func repliesTo(t *testing.T, app *test.TestApp, commentID uint) []entity.Comment {

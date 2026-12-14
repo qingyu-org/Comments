@@ -13,7 +13,7 @@ import {
 } from '@heroui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bot, FlaskConical, Pencil, Plus, ScrollText, Trash2 } from 'lucide-react'
+import { Bot, ChevronDown, FlaskConical, Pencil, Plus, ScrollText, Trash2 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -491,6 +491,9 @@ function AgentFormView({
         <p className="mt-0.5 text-[11px] text-muted">
           {form.outOfScopeReply.trim() ? t('agentOutOfScopeReply') : t('agentOutOfScopeSilent')}
         </p>
+        {form.triggerMode === 'auto' && (!form.sitesText.trim() || !form.pathsText.trim()) ? (
+          <p className="mt-1 text-[11px] font-medium text-warning">{t('agentAutoAllScopeWarning')}</p>
+        ) : null}
       </div>
 
       <Section title={t('agentBasic')}>
@@ -507,21 +510,13 @@ function AgentFormView({
             <Label className="text-[12px] text-muted">{t('agentLink')}</Label>
             <Input value={form.link} onChange={(event) => set('link', event.target.value)} />
           </TextField>
-          <TextField>
-            <Label className="text-[12px] text-muted">{t('agentPriority')}</Label>
-            <Input
-              type="number"
-              value={String(form.priority)}
-              onChange={(event) => set('priority', Number(event.target.value))}
-            />
-          </TextField>
-          <div className="flex items-end pb-1">
-            <Switch isSelected={form.enabled} onChange={(value) => set('enabled', value)}>
+          <div className="col-span-2 flex items-center justify-between rounded-lg bg-surface-secondary/50 px-2.5 py-2">
+            <span className="text-[12px] text-muted">{t('agentEnabled')}</span>
+            <Switch isSelected={form.enabled} aria-label={t('agentEnabled')} onChange={(value) => set('enabled', value)}>
               <Switch.Content>
                 <Switch.Control>
                   <Switch.Thumb />
                 </Switch.Control>
-                {t('agentEnabled')}
               </Switch.Content>
             </Switch>
           </div>
@@ -589,25 +584,39 @@ function AgentFormView({
             onChange={(event) => set('contentSelector', event.target.value)}
           />
         </Field>
-        <Field label={t('agentExcludeSelectors')} hint={t('agentExcludeSelectorsHint')}>
-          <TextArea
-            value={form.excludeText}
-            rows={2}
-            className="font-mono text-[12px]"
-            placeholder={'nav\n.sidebar\n.advert'}
-            onChange={(event) => set('excludeText', event.target.value)}
-          />
-        </Field>
-        <Field label={t('agentMaxPageChars')}>
-          <Input
-            type="number"
-            value={String(form.maxPageChars)}
-            onChange={(event) => set('maxPageChars', Number(event.target.value))}
-          />
-        </Field>
       </Section>
 
-      <Section title={t('agentContext')}>
+      <AdvancedSection>
+        <Section title={t('agentRouting')} flat>
+          <Field label={t('agentPriority')} hint={t('agentPriorityHint')}>
+            <Input
+              type="number"
+              value={String(form.priority)}
+              onChange={(event) => set('priority', Number(event.target.value))}
+            />
+          </Field>
+        </Section>
+
+        <Section title={t('agentContent')} flat>
+          <Field label={t('agentExcludeSelectors')} hint={t('agentExcludeSelectorsHint')}>
+            <TextArea
+              value={form.excludeText}
+              rows={2}
+              className="font-mono text-[12px]"
+              placeholder={'nav\n.sidebar\n.advert'}
+              onChange={(event) => set('excludeText', event.target.value)}
+            />
+          </Field>
+          <Field label={t('agentMaxPageChars')}>
+            <Input
+              type="number"
+              value={String(form.maxPageChars)}
+              onChange={(event) => set('maxPageChars', Number(event.target.value))}
+            />
+          </Field>
+        </Section>
+
+      <Section title={t('agentContext')} flat>
         <Field label={t('agentContextMode')}>
           <SelectField
             value={form.contextMode}
@@ -649,7 +658,7 @@ function AgentFormView({
         <p className="text-[11px] text-muted">{t('agentDraftHint')}</p>
       </Section>
 
-      <Section title={t('agentModel')}>
+      <Section title={t('agentModel')} flat>
         <Field label={t('agentAPIType')}>
           <SelectField
             value={form.apiType}
@@ -714,7 +723,7 @@ function AgentFormView({
         </div>
       </Section>
 
-      <Section title={t('agentLimits')}>
+      <Section title={t('agentLimits')} flat>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t('agentDailyLimit')}>
             <Input
@@ -739,6 +748,7 @@ function AgentFormView({
           />
         </Field>
       </Section>
+      </AdvancedSection>
 
       <Section title={t('agentTest')} description={t('agentTestHint')}>
         {agent ? (
@@ -816,19 +826,43 @@ function Section({
   title,
   description,
   children,
+  flat = false,
 }: {
   title: string
   description?: string
   children: ReactNode
+  flat?: boolean
 }) {
   return (
-    <section className="space-y-2 rounded-xl border border-border bg-surface p-3">
+    <section
+      className={
+        flat ? 'space-y-2' : 'space-y-2 rounded-xl border border-border bg-surface p-3'
+      }
+    >
       <div>
         <h3 className="text-[13px] font-semibold">{title}</h3>
         {description ? <p className="mt-0.5 text-[11px] text-muted">{description}</p> : null}
       </div>
       <div className="space-y-2">{children}</div>
     </section>
+  )
+}
+
+function AdvancedSection({ children }: { children: ReactNode }) {
+  return (
+    <details className="group rounded-xl border border-border bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+        <div>
+          <h3 className="text-[13px] font-semibold">{t('agentAdvanced')}</h3>
+          <p className="mt-0.5 text-[11px] text-muted">{t('agentAdvancedHint')}</p>
+        </div>
+        <ChevronDown
+          className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="space-y-4 border-t border-border p-3">{children}</div>
+    </details>
   )
 }
 

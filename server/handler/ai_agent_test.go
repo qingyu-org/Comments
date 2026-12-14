@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
@@ -65,7 +66,9 @@ func TestAIAgentCRUDAndPreview(t *testing.T) {
 	}
 	require.True(t, found)
 
+	var pageHits atomic.Int64
 	page := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		pageHits.Add(1)
 		_, _ = w.Write([]byte(`<nav>菜单</nav><article><p>文章正文</p></article>`))
 	}))
 	defer page.Close()
@@ -77,11 +80,15 @@ func TestAIAgentCRUDAndPreview(t *testing.T) {
 	require.Equal(t, "article", preview.Selector)
 	require.Contains(t, preview.Text, "文章正文")
 	require.NotContains(t, preview.Text, "菜单")
+	require.Equal(t, int64(1), pageHits.Load())
 
 	var outside core.AIAgentPreview
 	require.NoError(t, json.Unmarshal(flowRequest(t, router, http.MethodPost, fmt.Sprintf("/ai-agents/%d/test", created.ID),
 		handler.ParamsAIAgentTest{URL: page.URL + "/about", SiteName: "Site A"}, admin, http.StatusOK), &outside))
 	require.False(t, outside.InScope)
+	require.Empty(t, outside.Text)
+	require.Empty(t, outside.Selector)
+	require.Equal(t, int64(1), pageHits.Load(), "an out-of-scope preview must not fetch the page")
 
 	update := create
 	update.Enabled = ptrBool(false)

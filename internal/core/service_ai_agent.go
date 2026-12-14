@@ -26,7 +26,12 @@ var _ Service = (*AIAgentService)(nil)
 
 const aiAgentLogRetention = 90 * 24 * time.Hour
 const maxAIAgentContextMessages = 50
-const maxAIAgentsPerComment = 3
+
+// maxAIAgentsPerComment keeps one comment from turning into a multi-bot
+// conversation. Candidates are already ordered by intent and priority: a
+// direct reply, then mentioned agents (priority DESC, id ASC), then automatic
+// agents (same order), so taking only the first is deterministic.
+const maxAIAgentsPerComment = 1
 const maxAIAgentReplyChars = 2000
 const maxAIAgentPageChars = 50000
 
@@ -124,6 +129,11 @@ func (s *AIAgentService) Preview(agent entity.AIAgent, pageURL, siteName string)
 	result.InScope = scope.Matched
 	result.MatchedPattern = scope.MatchedPattern
 	result.ScopeReason = scope.Reason
+	// An out-of-scope URL is never fetched: the agent would not answer there,
+	// and preview must not turn into a generic page fetcher.
+	if !scope.Matched {
+		return result
+	}
 	maxChars := agent.MaxPageChars
 	if maxChars <= 0 {
 		maxChars = cmpInt(s.app.Conf().AIAssistant.MaxPageChars, 12000)

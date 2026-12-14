@@ -385,7 +385,9 @@ export const en = {
   agentEnabled: 'Enabled',
   agentDisabled: 'Disabled',
   agentPriority: 'Priority',
-  agentPriorityHint: 'Higher priority wins when several agents share a path.',
+  agentPriorityHint:
+    'When several agents are eligible for one comment, the higher priority takes it. A comment gets at most one agent reply.',
+  agentRouting: 'Routing',
   agentScope: 'Scope',
   agentScopeDesc: 'The agent only answers comments on these sites and paths.',
   agentSites: 'Sites',
@@ -402,6 +404,11 @@ export const en = {
   agentTriggerAuto: 'Every comment in scope',
   agentTriggerReply: 'Direct replies only',
   agentBasic: 'Identity',
+  agentAdvanced: 'Advanced settings',
+  agentAdvancedHint:
+    'Model overrides, conversation context, limits and routing priority. Leave fields empty to inherit the global defaults.',
+  agentAutoAllScopeWarning:
+    'Automatic replies are on: an empty site or path scope matches everything, so this agent answers every comment in that range.',
   agentBehavior: 'Behavior',
   agentContent: 'Page content',
   agentContext: 'Conversation context',
