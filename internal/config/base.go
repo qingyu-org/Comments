@@ -107,6 +107,12 @@ func (conf *Config) normalPatch() {
 		log.Warn("config `site.name` is not set, now it is: " + strconv.Quote(conf.SiteDefault))
 	}
 
+	// 登录有效时长：配置文件省略时使用文档默认值。JWT 始终带 exp，
+	// 0 会让 token 在签发的同一秒内就过期。
+	if conf.LoginTimeout <= 0 {
+		conf.LoginTimeout = DefaultLoginTimeout
+	}
+
 	// 缓存配置
 	if conf.Cache.Type == "" {
 		// 默认使用内建缓存

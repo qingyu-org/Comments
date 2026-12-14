@@ -86,6 +86,24 @@ func TestAIAssistantDefaults(t *testing.T) {
 	}
 }
 
+func TestLoginTimeoutDefault(t *testing.T) {
+	t.Run("defaults when missing", func(t *testing.T) {
+		conf := &Config{}
+		conf.normalPatch()
+
+		// A zero timeout would mint JWTs whose exp equals iat, so every
+		// freshly issued token would already be expired.
+		assert.Equal(t, DefaultLoginTimeout, conf.LoginTimeout)
+	})
+
+	t.Run("keeps an explicit value", func(t *testing.T) {
+		conf := &Config{LoginTimeout: 123}
+		conf.normalPatch()
+
+		assert.Equal(t, 123, conf.LoginTimeout)
+	})
+}
+
 func mockCheckFileExist(mockFiles map[string]bool) func(string) bool {
 	return func(filename string) bool {
 		return mockFiles[filename]

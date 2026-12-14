@@ -55,6 +55,11 @@ type AuthGenericOAuthConf struct {
 	Scopes       []string `koanf:"scopes" json:"scopes"`
 }
 
+// DefaultLoginTimeout 是登录有效时长的默认值（秒），与后台设置项
+// auth.login_timeout 的默认值保持一致。签发的 JWT 始终带有 exp，
+// 因此 0 或负数会让 token 一签发就已过期。
+const DefaultLoginTimeout = 259200 // 3 天
+
 type AuthConf struct {
 	// 登录与账号参数（文件中位于 auth 段）。运行时的扁平字段
 	// Config.LoginTimeout / Config.AdminUsers 由 FileConfig.toConfig 同步。
