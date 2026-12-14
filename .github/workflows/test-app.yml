@@ -115,7 +115,7 @@ jobs:
             artifact: linux-arm64
             coverage: false
           - name: macOS
-            runner: macos-14
+            runner: macos-15-intel
             artifact: macos
             coverage: false
 
