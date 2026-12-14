@@ -4,10 +4,12 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
 	"github.com/artalkjs/artalk/v2/internal/entity"
+	"github.com/artalkjs/artalk/v2/test"
 	"github.com/stretchr/testify/require"
 )
 
@@ -100,4 +102,109 @@ func TestAIAgentFlowScopesAndReplies(t *testing.T) {
 	var fixed entity.Comment
 	require.NoError(t, app.Dao().DB().Where("rid = ?", outOfScope.ID).First(&fixed).Error)
 	require.Equal(t, "这里不归我管", fixed.Content)
+}
+
+func TestAIAgentAutoScopeFilterRunsBeforePerCommentLimit(t *testing.T) {
+	app, _ := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().AIAssistant.Enabled = true
+
+	var apiCalls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/post/hello":
+			_, _ = w.Write([]byte(`<article><p>页面正文</p></article>`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/responses":
+			apiCalls++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"output_text":"这是AI回复"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	const siteName = "Auto Scope Site"
+	app.Dao().FindCreateSite(siteName, server.URL)
+	app.Dao().FindCreatePage("/post/hello", "Hello", siteName)
+	reader, err := app.Dao().NewUser("Auto Reader", "auto-scope-reader@example.org", "")
+	require.NoError(t, err)
+
+	// Only the fourth automatic agent applies to the comment page. The first
+	// three used to fill the per-comment slots and silence the reply entirely.
+	names := []string{"AutoA", "AutoB", "AutoC", "AutoPost"}
+	patterns := []string{"/a/*", "/b/*", "/c/*", "/post/*"}
+	for i := range names {
+		agent := entity.AIAgent{
+			Name:               names[i],
+			Email:              strings.ToLower(names[i]) + "@example.org",
+			Enabled:            true,
+			SiteNames:          siteName,
+			PathPatterns:       patterns[i],
+			OutOfScopeReply:    names[i] + " 不归我管",
+			TriggerMode:        entity.AIAgentTriggerAuto,
+			Prompt:             "根据页面正文回答。",
+			ContentSelector:    "article",
+			ContextMode:        entity.AIAgentContextThread,
+			MaxContextMessages: 5,
+			MaxRounds:          10,
+			MaxPageChars:       2000,
+			MaxReplyChars:      200,
+			APIType:            "responses",
+			BaseURL:            server.URL + "/v1",
+			AIModel:            "fake-model",
+			MaxTokens:          64,
+			DailyLimit:         10,
+			UserHourlyLimit:    5,
+		}
+		require.NoError(t, app.Dao().CreateAIAgent(&agent))
+	}
+
+	service, err := core.AppService[*core.AIAgentService](app.App)
+	require.NoError(t, err)
+
+	comment := entity.Comment{
+		Content:    "写得很详细",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&comment))
+	service.ReplyToComment(&comment)
+
+	require.Equal(t, 1, apiCalls)
+	replies := repliesTo(t, app, comment.ID)
+	require.Len(t, replies, 1)
+	require.Equal(t, "这是AI回复", replies[0].Content)
+	require.Equal(t, "AutoPost", app.Dao().FindAIAgentByUserID(replies[0].UserID).Name)
+
+	// An explicit mention still wakes its agent outside the path scope and gets
+	// the fixed reply, while the automatic in-scope agent keeps replying too.
+	mention := entity.Comment{
+		Content:    "@AutoA 你怎么看？",
+		PageKey:    "/post/hello",
+		SiteName:   siteName,
+		UserID:     reader.ID,
+		IsVerified: true,
+	}
+	require.NoError(t, app.Dao().CreateComment(&mention))
+	service.ReplyToComment(&mention)
+
+	require.Equal(t, 2, apiCalls)
+	replies = repliesTo(t, app, mention.ID)
+	require.Len(t, replies, 2)
+	byAgent := map[string]string{}
+	for _, reply := range replies {
+		byAgent[app.Dao().FindAIAgentByUserID(reply.UserID).Name] = reply.Content
+	}
+	require.Equal(t, "AutoA 不归我管", byAgent["AutoA"])
+	require.Equal(t, "这是AI回复", byAgent["AutoPost"])
+}
+
+func repliesTo(t *testing.T, app *test.TestApp, commentID uint) []entity.Comment {
+	t.Helper()
+	var replies []entity.Comment
+	require.NoError(t, app.Dao().DB().Where("rid = ?", commentID).Order("id").Find(&replies).Error)
+	return replies
 }

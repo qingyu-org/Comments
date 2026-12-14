@@ -142,7 +142,7 @@ type AIAgentService struct {
 	app    *App
 	client *http.Client
 
-	mu        sync.Mutex
+	mu         sync.Mutex
 	identities map[uint]aiAgentIdentity
 
 	rateMu    sync.Mutex
@@ -245,7 +245,7 @@ func (s *AIAgentService) ReplyToComment(comment *entity.Comment) {
 
 	page := s.app.Dao().FindPage(latest.PageKey, latest.SiteName)
 	pageURL := s.app.Dao().GetPageAccessibleURL(&page)
-	candidates := s.candidatesFor(&latest)
+	candidates := s.candidatesFor(&latest, page, pageURL)
 	if len(candidates) == 0 {
 		return
 	}
@@ -254,7 +254,7 @@ func (s *AIAgentService) ReplyToComment(comment *entity.Comment) {
 	}
 }
 
-func (s *AIAgentService) candidatesFor(comment *entity.Comment) []aiAgentCandidate {
+func (s *AIAgentService) candidatesFor(comment *entity.Comment, page entity.Page, pageURL string) []aiAgentCandidate {
 	if comment == nil {
 		return nil
 	}
@@ -288,6 +288,13 @@ func (s *AIAgentService) candidatesFor(comment *entity.Comment) []aiAgentCandida
 	if !author.IsAdmin {
 		for _, agent := range agents {
 			if seen[agent.ID] || agent.TriggerMode != entity.AIAgentTriggerAuto {
+				continue
+			}
+			// Apply the scope filter before the per-comment cap: an automatic
+			// agent that does not apply here would otherwise take the place of
+			// one that does. Explicit mentions stay unfiltered because they may
+			// answer with their configured out-of-scope reply.
+			if !matchAgentScope(agent, page, pageURL).Matched {
 				continue
 			}
 			candidates = append(candidates, aiAgentCandidate{Agent: agent})
@@ -928,14 +935,14 @@ func buildAgentSystemPrompt(agent entity.AIAgent, page entity.Page, pageURL, pag
 	}
 	fencedPage := "<<<PAGE_CONTENT>>>\n" + pageText + "\n<<<END_PAGE_CONTENT>>>"
 	replacements := map[string]string{
-		"{{agent_name}}":    agent.Name,
-		"{{page_title}}":    page.Title,
-		"{{page_url}}":      pageURL,
-		"{{site_name}}":     page.SiteName,
-		"{{page_content}}":  fencedPage,
-		"{{selector}}":      selectorUsed,
+		"{{agent_name}}":      agent.Name,
+		"{{page_title}}":      page.Title,
+		"{{page_url}}":        pageURL,
+		"{{site_name}}":       page.SiteName,
+		"{{page_content}}":    fencedPage,
+		"{{selector}}":        selectorUsed,
 		"{{current_comment}}": current.Content,
-		"{{comments}}":      formatAgentComments(context),
+		"{{comments}}":        formatAgentComments(context),
 	}
 	hasPagePlaceholder := strings.Contains(prompt, "{{page_content}}")
 	for placeholder, value := range replacements {
