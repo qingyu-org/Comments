@@ -129,7 +129,7 @@ export const zh = defineConfig({
     ],
 
     editLink: {
-      pattern: 'https://github.com/qingyu-org/Commits/edit/master/docs/docs/:path',
+      pattern: 'https://github.com/qingyu-org/Comments/edit/master/docs/docs/:path',
       text: '完善文档',
     },
   },

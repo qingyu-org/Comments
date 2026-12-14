@@ -14,7 +14,7 @@ on:
         type: string
 
 env:
-  DOCKER_IMG: ghcr.io/qingyu-org/commits
+  DOCKER_IMG: ghcr.io/qingyu-org/comments
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
             type=raw,value=latest
             type=sha
           labels: |
-            org.opencontainers.image.source=https://github.com/qingyu-org/Commits
+            org.opencontainers.image.source=https://github.com/qingyu-org/Comments
             org.opencontainers.image.description=Qingyu Comments (Artalk fork) server
 
       # https://github.com/docker/login-action

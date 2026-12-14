@@ -2,12 +2,12 @@
 
 Qingyu Comments provides Docker images for the backend program to accelerate the deployment process and offer a good deployment experience.
 
-Images are published to GitHub Container Registry as `ghcr.io/qingyu-org/commits`, and their versions are kept in sync with the [Releases](https://github.com/qingyu-org/Commits/releases). The old Docker Hub image (`willowgod/commits`) is no longer updated.
+Images are published to GitHub Container Registry as `ghcr.io/qingyu-org/comments`, and their versions are kept in sync with the [Releases](https://github.com/qingyu-org/Comments/releases).
 
 ## Pulling the Image
 
 ```bash
-docker pull ghcr.io/qingyu-org/commits:latest
+docker pull ghcr.io/qingyu-org/comments:latest
 ```
 
 ## Mainland China Mirror
@@ -15,7 +15,7 @@ docker pull ghcr.io/qingyu-org/commits:latest
 If `ghcr.io` is slow, try the mirror:
 
 ```bash
-docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
+docker pull ghcr.jnu.edu.cn/qingyu-org/comments:latest
 ```
 
 ## Creating the Container
@@ -29,7 +29,7 @@ It is recommended to use Docker Compose. Refer to the steps on the [Program Depl
 ## Generating the Configuration File
 
 ```bash
-docker run -it -v $(pwd)/data:/data --rm ghcr.io/qingyu-org/commits:latest gen config data/artalk.yml
+docker run -it -v $(pwd)/data:/data --rm ghcr.io/qingyu-org/comments:latest gen config data/artalk.yml
 ```
 
 ## Restart
@@ -71,11 +71,11 @@ docker-compose up -d
 ```bash
 docker stop artalk
 docker rm artalk
-docker pull ghcr.io/qingyu-org/commits:latest
+docker pull ghcr.io/qingyu-org/comments:latest
 ```
 
 ::: tip
-For breaking changes, refer to the release notes: [Releases](https://github.com/qingyu-org/Commits/releases)
+For breaking changes, refer to the release notes: [Releases](https://github.com/qingyu-org/Comments/releases)
 :::
 
 ## Historical Versions
@@ -83,7 +83,7 @@ For breaking changes, refer to the release notes: [Releases](https://github.com/
 Images are automatically built and released with the repository tags. You can pull images of different versions.
 
 ```bash
-docker pull ghcr.io/qingyu-org/commits:<version>
+docker pull ghcr.io/qingyu-org/comments:<version>
 ```
 
 ## Entering the Container

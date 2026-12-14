@@ -1,6 +1,7 @@
 name: Test App
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - ".github/workflows/test-app.yml"
@@ -114,7 +115,7 @@ jobs:
             artifact: linux-arm64
             coverage: false
           - name: macOS
-            runner: macos-latest
+            runner: macos-14
             artifact: macos
             coverage: false
 

@@ -119,14 +119,11 @@ If you are using the VSCode, you can use the `F5` key (or RUN button) to start d
 
 ### Build Backend
 
-1. **Fetch Latest Git Tag**:
-   Execute `git fetch --tags` to get the latest git tag information. This tag will be used as the version number of the backend app. Alternatively, specify it using environment variables: `VERSION="v1.0.0"` and `COMMIT_HASH="66128e"`.
-
-2. **Build Frontend**:
+1. **Build Frontend**:
    Run `make build-frontend` to build the frontend, as the backend app embeds the frontend code.
 
-3. **Build Backend**:
-   Execute `make build` to build the backend program.
+2. **Build Backend**:
+   Execute `make build` to build the backend program. The backend's internal version is defined in `internal/config/version.go` and must stay aligned with `ui/artalk/package.json` and upstream Artalk; release tags identify a release and do not override the app version. You can inject the commit hash with `COMMIT_HASH="66128e"`.
 
 The built binary file will be located in the `./bin` directory.
 

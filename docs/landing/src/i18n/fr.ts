@@ -28,7 +28,7 @@ export const fr: MessageSchema = {
   deploy_docker: 'Docker',
   deploy_docker_sub: 'Déploiement par image',
   deploy_docker_link: 'https://artalk.js.org/guide/deploy.html#docker',
-  docker_hub_link: 'https://github.com/qingyu-org/Commits/pkgs/container/commits',
+  docker_hub_link: 'https://github.com/qingyu-org/Comments/pkgs/container/comments',
   self_compile_guide_link: 'https://artalk.js.org/develop/contributing.html',
   learn_more: 'En savoir plus',
   copy: 'Copier',

@@ -26,7 +26,7 @@ export const ko: MessageSchema = {
   deploy_docker: 'Docker',
   deploy_docker_sub: '이미지 배포',
   deploy_docker_link: 'https://artalk.js.org/guide/deploy.html#docker',
-  docker_hub_link: 'https://github.com/qingyu-org/Commits/pkgs/container/commits',
+  docker_hub_link: 'https://github.com/qingyu-org/Comments/pkgs/container/comments',
   self_compile_guide_link: 'https://artalk.js.org/develop/contributing.html',
   learn_more: '더 알아보기',
   copy: '복사',

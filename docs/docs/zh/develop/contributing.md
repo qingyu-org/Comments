@@ -120,14 +120,11 @@ Artalk 是一个 monorepo 项目，这意味着所有源代码都在一个仓库
 
 ### 构建后端
 
-1. **获取最新的 Git 标签**：
-   执行 `git fetch --tags` 获取最新的 Git 标签信息。此标签将用作后端应用程序的版本号。或者，通过环境变量指定：`VERSION="v1.0.0"` 和 `COMMIT_HASH="66128e"`。
-
-2. **构建前端**：
+1. **构建前端**：
    运行 `make build-frontend` 构建前端，因为后端应用程序会嵌入前端代码。
 
-3. **构建后端**：
-   执行 `make build` 构建后端程序。
+2. **构建后端**：
+   执行 `make build` 构建后端程序。后端内部版本号定义在 `internal/config/version.go`，需与 `ui/artalk/package.json` 及上游 Artalk 保持一致；发布标签只用于标识发行版本，不会覆盖应用版本号。可通过 `COMMIT_HASH="66128e"` 注入提交哈希。
 
 构建的二进制文件将位于 `./bin` 目录中。
 

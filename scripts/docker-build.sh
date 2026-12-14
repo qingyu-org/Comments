@@ -2,7 +2,7 @@
 
 set -e
 
-IMAGE_NAME="ghcr.io/qingyu-org/commits"
+IMAGE_NAME="ghcr.io/qingyu-org/comments"
 VERSION=$(git describe --tags --abbrev=0 --match 'v*')
 
 if [[ $* == *--push* ]]
@@ -15,7 +15,6 @@ then
 else
     # build
     docker image build \
-        --build-arg "APP_VERSION=${VERSION}" \
         --build-arg "APP_COMMIT_HASH=$(git rev-parse HEAD)" \
         -t "${IMAGE_NAME}" \
         .

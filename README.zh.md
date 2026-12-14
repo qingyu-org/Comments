@@ -1,35 +1,110 @@
-# 清羽评论
+<p align="center">
+  <img src="./assets/logo.png" alt="清羽评论图标" width="128" height="128">
+</p>
 
-**清羽评论** 是基于 [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) 的自维护版本。Artalk 是一个可自托管的评论系统，后端使用 Go，前端使用原生 JavaScript，支持 Docker、SQLite/MySQL/PostgreSQL 等部署方式。
+<h1 align="center">清羽评论</h1>
 
-本仓库主要面向后端功能和自用部署场景。前端评论组件、公开 API 以及上游的基础功能保持兼容；自定义内容集中在评论审核、管理端、登录、图片上传、IP 属地和发布流程。
+<p align="center">
+  可自托管的现代评论系统，适合博客、网站与各类 Web 应用——<br>
+  基于 <a href="https://github.com/ArtalkJS/Artalk">Artalk</a> 持续维护的分支版本。
+</p>
 
-> **升级前请先读：** 可以从上游 Artalk 升级到本仓库，但本仓库 **不保证持续跟随上游**，升级后也**可能无法降级回上游**。导出格式承诺与上游一致，评论数据可以正常迁移；页面 PV（以及部署层面另行收集的 UV/访问日志）等站点访问数据不在导出范围内，可能因此丢失——需要保留请直接备份数据库文件。详见下文「升级、降级与数据兼容」。
+<p align="center">
+  <a href="https://github.com/qingyu-org/Comments/releases"><img src="https://img.shields.io/github/v/release/qingyu-org/Comments?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本"></a>
+  <a href="https://github.com/qingyu-org/Comments/pkgs/container/comments"><img src="https://img.shields.io/badge/GHCR-qingyu--org%2Fcomments-blue?style=flat-square" alt="GHCR 镜像"></a>
+  <a href="https://github.com/qingyu-org/Comments/blob/master/LICENSE"><img src="https://img.shields.io/github/license/qingyu-org/Comments?style=flat-square&label=%E8%AE%B8%E5%8F%AF%E8%AF%81" alt="许可证"></a>
+</p>
+
+<p align="center">
+  <a href="https://artalk.js.org/zh/guide/deploy.html">部署文档</a> ·
+  <a href="https://github.com/qingyu-org/Comments/releases">版本发布</a> ·
+  <a href="https://github.com/qingyu-org/Comments/pkgs/container/comments">容器镜像</a> ·
+  <a href="./README.md">English</a> ·
+  <a href="./README.ja.md">日本語</a>
+</p>
+
+---
+
+## 项目简介
+
+**清羽评论**（`qingyu-comments`）是 [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) 的自维护分支。上游 Artalk 是一个直观、功能丰富的可自托管评论系统，后端使用 Go 编写，前端使用原生 JavaScript，支持 Docker、SQLite、MySQL、PostgreSQL 等部署方式。
+
+本仓库主要面向后端能力、管理端体验和自托管部署场景。访客端评论组件、公开接口以及上游的基础功能保持兼容；新增内容集中在评论审核、多智能体助手、安全防护、管理端控制台、登录与账号自助、图片上传、IP 属地和发布流程。
+
+## 功能亮点
+
+- **轻量客户端**：约 40 KB 的原生 JavaScript，不依赖前端框架。
+- **高效服务端**：Go 编写的单一二进制，支持 Docker 一键部署。
+- **自托管与隐私优先**：评论数据保存在自己的数据库中。
+- **完整审核能力**：关键词拦截、验证码、Akismet、云端审核与可选的 AI 审核。
+- **多智能体评论助手**：每个助手拥有独立评论身份，可按站点与路径划分范围，并分别设置提示词、正文选择器、上下文与限额。
+- **现代化管理端**：基于 React 重写的控制台，提供安全防护、审核记录、数据迁移与用户自助账户页面。
+- **兼容的客户端接口**：评论组件的接口与核心行为保持与上游一致。
+
+## 快速开始
+
+使用 Docker 启动服务：
+
+```bash
+docker run -d \
+  --name artalk \
+  -p 8080:23366 \
+  -v "$(pwd)/data:/data" \
+  -e "TZ=Asia/Shanghai" \
+  -e "ATK_SERVER_LOCALE=zh-CN" \
+  -e "ATK_SITE_NAME=清羽评论" \
+  -e "ATK_SITE_URL=https://example.com" \
+  ghcr.io/qingyu-org/comments:latest
+```
+
+容器镜像发布在 GitHub Container Registry：
+
+- `ghcr.io/qingyu-org/comments:latest`
+- `ghcr.io/qingyu-org/comments:<版本号>`（例如 `v2.12.1`）
+
+国内访问 `ghcr.io` 较慢时，可以尝试镜像站：
+
+```bash
+docker pull ghcr.jnu.edu.cn/qingyu-org/comments:latest
+```
+
+在页面中接入评论组件：
+
+```ts
+Artalk.init({
+  el: '#Comments',
+  site: '清羽评论',
+  server: 'https://artalk.example.com',
+  pageKey: '/2018/10/02/hello-world.html',
+})
+```
+
+生产环境建议挂载独立的数据目录，并通过环境变量或配置文件注入数据库、管理员、邮件、OAuth 和 AI 密钥，不要把密钥提交到仓库。二进制文件、源码构建与其他部署方式请参考 [部署文档](https://artalk.js.org/zh/guide/deploy.html)。
 
 ## 与上游的关系
 
+清羽评论是 [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) 的自维护分支。
+
 - 上游仓库：[ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk)
-- 本仓库：[qingyu-org/Commits](https://github.com/qingyu-org/Commits)
+- 本仓库：[qingyu-org/Comments](https://github.com/qingyu-org/Comments)
 - 上游文档：[artalk.js.org](https://artalk.js.org)
-- 上游变更会按需手工合并到本仓库，**不承诺持续跟随上游**；定制提交会保留在本仓库自己的历史中。升级或降级前请先阅读下面的数据兼容说明。
-- 本仓库 不发布 npm 前端包；前端评论包仍以当前上游版本为基础，主要维护服务端和管理端。
+- 主分支基于 `upstream/master`；定制提交保留在本仓库，上游变更按需手工合并。**不保证持续跟随上游**，升级或降级前请先阅读下面的兼容说明。
+- 本仓库不单独发布 npm 前端包；访客端评论组件以上游版本为基础，主要维护服务端与管理端。
 
 ### 本仓库当前状态
 
 - 基线：`upstream/master`（2026-11-22，`d284efa6`）。
-- 提交结构：定制内容按功能拆分为 `upstream/master` 之上的若干提交（服务端能力、管理端前端、文档与 CI 各自独立），新增改动继续按功能追加；发生冲突时集中在少数文件，变基（rebase）处理一次即可。
-- 改动规模：约 330 个文件，+23.3k / −9.3k 行。其中服务端约 125 个文件（约 +12.4k 行），管理端 `ui/artalk-sidebar` 约 122 个文件，而访客端 `ui/artalk` 只有 18 个文件、约 110 行改动——评论组件本身与上游基本一致。
-- 管理端：`ui/artalk-sidebar` 已重写为 React 19 + HeroUI v3 + Tailwind CSS v4 + TanStack Router / Query 的控制台，接口仍是同一套 `/api/v2`，页面在组件 iframe 内以 430px 宽度运行，9 种语言齐备且不含任何部署相关的硬编码信息。
-- 登录能力：账号登录、社交登录上游本就有；本仓库 增加的是“登录之后”的自助管理（修改密码、绑定/解绑第三方账号、安全设置页），并把登录、注册入口整合进管理端侧栏，普通用户无需进管理后台即可维护自己的资料。
-- 兼容性：公开 API、评论组件的 events 与前端配置项保持与上游一致；后端 `artalk.yml` 使用本仓库 的分组布局，旧版扁平配置会在启动时自动迁移并备份，新增能力都是可选项，默认关闭。
+- 提交结构：定制内容按功能拆分为 `upstream/master` 之上的若干提交（服务端能力、管理端前端、文档与发布流程各自独立），后续改动继续按功能追加；发生冲突时集中在少数文件，变基一次即可处理。
+- 管理端：`ui/artalk-sidebar` 已重写为 React 19 + HeroUI v3 + Tailwind CSS v4 + TanStack Router / Query 的控制台，接口仍是同一套 `/api/v2`，可在评论组件 iframe 内运行，9 种语言齐备且不含部署相关的硬编码信息。
+- 兼容性：公开接口、评论组件的 events 与前端配置项保持与上游一致；后端 `artalk.yml` 使用本仓库的分组布局，旧版扁平配置会在启动时自动迁移并备份，新增能力默认关闭、按需开启。
 
-### 升级、降级与数据兼容（升级前请先读）
+### 升级、降级与数据兼容
 
-- **可以从上游 Artalk 升级到本仓库。** 换成本仓库编译出的程序、沿用原来的 `artalk.yml` 直接启动即可：启动时会先把旧版扁平配置迁移为 `server` / `storage` / `site` / `content` / `security` / `notify` / `auth` 分组布局，原文件备份为 `artalk.yml.bak-<时间戳>`，旧环境变量名继续可用；同时自动补齐新增的表与字段（`moderation_logs`、`security_events`、`ip_bans` 三张表和 `users.is_ai_assistant` 等字段），账号绑定表会先清理重复行再加唯一索引。数据库只新增、不删除既有数据；配置文件只做结构与键名重排，值保持不变（少量已废弃的键会折叠到新位置，例如 `allow_origins` → `server.trusted_domains`，原文件已先行备份）。新增配置段（`security`、`site.console`、`server.http.trusted_proxies` 等）留空即为关闭或沿用原有行为——`security.enabled` 为 `false` 时仍走上游原来的限频逻辑。管理端界面是整体替换，不涉及数据。
-- **不保证持续跟随上游。** 上游变更会按需手工合并，但本仓库 的数据库结构、配置项和管理端会继续领先；上游新增的行为不一定会自动出现在这里，也不要把本仓库当成上游的实时镜像。
-- **可能无法降级回上游。** 本仓库 写过的数据库可能包含上游不认识的表和字段，反向兼容只对两者共享的 Artalk 数据表成立。降级前请先在「数据迁移」页导出，并单独备份数据库文件与 `artalk.yml`。
-- **导出格式承诺与上游一致。** 管理端「迁移」页导出的 `.artrans` 文件由未改动的上游导出逻辑生成，与上游 Artalk 的格式完全相同；导入同样接受上游与本仓库 的备份，因此评论数据可以向任一方向迁移。
-- **评论数据没问题，站点访问数据可能丢失。** `.artrans` 只遍历评论表，并为每条评论带上对应用户、页面和站点信息；它不包含页面 PV，也不包含部署层面另行收集的 UV 或访问日志，以及本仓库 新增的审核记录、安全事件与封禁名单。迁移或降级后这些数据不会随导出恢复，需要保留请直接备份数据库文件（例如 SQLite 的 `data/artalk.db`）。
+- **可以从上游 Artalk 升级到本仓库。** 换成本仓库编译的程序、沿用原来的 `artalk.yml` 启动即可：启动时会把旧版扁平配置迁移为 `server` / `storage` / `site` / `content` / `security` / `notify` / `auth` 分组布局，原文件备份为 `artalk.yml.bak-<时间戳>`，旧环境变量名继续可用；同时自动补齐新增的表与字段（`moderation_logs`、`security_events`、`ip_bans` 三张表和 `users.is_ai_assistant` 等字段），账号绑定表会先清理重复行再加唯一索引。数据库只新增、不删除既有数据；配置文件只做结构与键名重排，值保持不变，原文件已先行备份。新增配置段（`security`、`site.console`、`server.http.trusted_proxies` 等）留空即沿用原有行为。
+- **不保证持续跟随上游。** 上游变更按需手工合并，本仓库的数据库结构、配置项和管理端会继续演进；不要把本仓库当作上游的实时镜像。
+- **可能无法降级回上游。** 本仓库写过的数据库可能包含上游不认识的表和字段。降级前请先在「数据迁移」页导出，并单独备份数据库文件与 `artalk.yml`。
+- **导出格式与上游一致。** 管理端「迁移」页导出的 `.artrans` 文件由未改动的上游导出逻辑生成，与上游 Artalk 格式完全相同；导入同样接受上游与本仓库的备份，评论数据可以向任一方向迁移。
+- **评论数据没问题，站点访问数据可能丢失。** `.artrans` 只遍历评论表，并为每条评论带上对应用户、页面和站点信息；它不包含页面 PV、UV 或访问日志，也不包含本仓库新增的审核记录、安全事件与封禁名单。需要保留这些数据请直接备份数据库文件（例如 SQLite 的 `data/artalk.db`）。
 
 ## 相对上游的改动
 
@@ -40,15 +115,10 @@
 - 昵称和评论正文会一起发送给审核器，审核输入形如 `昵称: 评论正文`。
 - 只将评论正文中的命中内容替换为 `***`；昵称命中时不修改昵称，直接将评论设为待审。
 - 审核前会生成适合模型理解的纯文本：Markdown 超链接保留链接文本，图片替换为 `[图片]`，表情包图片和 HTML 标签不会作为语义内容发送。
-- 支持四种接口模式：
-  - `responses`：OpenAI Responses API 的 JSON Schema。
-  - `chat_completions`：OpenAI Chat Completions API 的 JSON Schema。
-  - `anthropic_messages`：Claude Messages API 的 Structured Outputs。
-  - `deepseek_json_output`：DeepSeek Chat Completions API 的 JSON Output。
-- JSON Schema 和输出结构由 Artalk 内置，固定返回 `sensitive` 与非空的 `reason`，用户只需要填写提示词、模型、API 地址和密钥。`output_format` 可切换 `json_schema` / `json_object`，其中 `json_object` 仅适用于 `chat_completions` 与 `anthropic_messages`。
+- 支持四种接口模式：`responses`（OpenAI Responses API）、`chat_completions`（OpenAI Chat Completions API）、`anthropic_messages`（Claude Messages API）与 `deepseek_json_output`（DeepSeek Chat Completions API）。
+- JSON Schema 和输出结构由 Artalk 内置，固定返回 `sensitive` 与非空的 `reason`；`output_format` 可切换 `json_schema` / `json_object`，后者仅适用于 `chat_completions` 与 `anthropic_messages`。
 - AI 审核提示词可编辑，默认规则覆盖广告推广、垃圾信息、违法、色情、暴力威胁、仇恨骚扰、隐私泄露和政治敏感内容。
-- 思考模式可以配置，默认关闭，以减少审核请求的 token 消耗。
-- AI 请求失败时可按 `content.moderation.api_fail_block` 决定放行或转为待审。
+- 思考模式可配置，默认关闭以减少 token 消耗；AI 请求失败时可按 `content.moderation.api_fail_block` 决定放行或转为待审。
 
 示例配置：
 
@@ -80,116 +150,51 @@ content:
 - `daily_limit`（默认 40）和 `user_hourly_limit`（默认 5）分别限制每个助手的每日总调用次数和单用户每小时调用次数；超限时直接保存固定回复，不调用 AI 服务。
 - 旧版 `content.assistant` 配置在首次升级时导入为第一个助手；此后以数据库中的智能体配置为准，YAML 中的旧字段仅用于迁移和全局模型默认值。
 
-示例配置和环境变量说明可参考 [中文配置示例](./conf/artalk.example.zh-CN.yml) 和 [环境变量文档](./docs/docs/zh/guide/env.md)。
+### 评论拦截
 
-### 审核记录和管理端
-
-- 新增审核记录页面，用于查看异常审核、审核失败和内容替换记录。
-- 正常通过的审核结果不再写入列表，避免每条评论产生多条无用记录。
-- 审核记录默认保留 90 天，也支持管理员单条删除和批量清空。
-- 审核记录中提供“通过评论”和“删除评论”的快捷操作，便于处理误判和广告评论。
-- 管理员总览页、评论页、审核页、站点页和设置页统一了页面头部、卡片、按钮、间距和响应式样式。
-- 设置页支持展开并编辑配置项，默认配置和管理端界面使用中文。
-- 管理员进入控制中心时默认显示最近评论，总览页仍可从管理端导航进入。
-
-### 通用 OAuth 2.0 登录
-
-新增可配置的通用 OAuth 2.0 授权码登录，可用于 GitHub 之外的 OAuth 2.0 服务。需要配置：
-
-- 客户端 ID 和客户端密钥
-- 授权端点地址
-- 令牌端点地址
-- 用户信息端点地址
-- 授权范围 `scopes`
-- 登录方式显示名称 `label`
-
-OAuth 应用的回调地址为：
-
-~~~text
-https://你的 Artalk 地址/api/v2/auth/generic/callback
-~~~
-
-登录弹窗会显示 `label` 的值，默认是 `OAuth 2.0`，可以改成“公司账号”“自建登录”等名称。用户信息端点需要返回 JSON，并提供可用于创建或匹配 Artalk 用户的身份和邮箱信息。
-
-另外保留了面向已有 OIDC 登录态的 SSO 令牌交换功能。SSO 的 `issuer` 应填写 OIDC 服务的 issuer 或基础地址，Artalk 会调用该服务的 `/userinfo` 校验访问令牌；它适合外部页面已经完成 OIDC 登录、无需再次显示 Artalk 登录弹窗的场景。
-
-### 图片上传
-
-- 新增 Lsky Pro 兰空图床 API 上传，Artalk 会直接以 multipart 请求将图片发送到兰空，不依赖 Upgit 的本地路径上传方式。
-- 支持配置兰空的 API 地址、令牌、权限、相册 ID、策略 ID 和上传成功后删除本地文件。
-- Upgit 上传方式继续保留，适合必须通过本地文件路径处理的场景。
+`content.moderation.intercept` 提供同步的本地关键词拦截：用逗号分隔关键词，同时匹配昵称与评论正文；命中后返回 HTTP `400`，阻止保存与通知，并把被拒绝的内容记录到审核日志。
 
 ### 安全防护
 
-在原有「操作计数 + 验证码」之外，新增一套可选的限频、封禁与攻击记录能力（`security` 配置段，默认关闭）：
+在原有「操作计数 + 验证码」之外，新增可选的限频、封禁与攻击记录能力（`security` 配置段，默认关闭）：
 
 - 限频同时按单 IP 与全站统计，窗口分为每分钟、每小时、每天，`0` 表示不限制。
-- 超限动作可选：要求验证码（复用原有 `need_captcha` 响应，官方前端组件无需改动）、直接拒绝（`429`）、或封禁 IP（`403`）。
+- 超限动作可选：要求验证码（复用原有 `need_captcha` 响应，官方前端组件无需改动）、直接拒绝（`429`）或封禁 IP（`403`）。
 - 自动封禁：统计窗口内反复被拦截的 IP 自动写入黑名单，时长可配，`-1` 表示永久。
 - 黑/白名单支持单个 IP 与 CIDR 网段；配置文件中的黑名单同步到内存后只读，手动与自动封禁的条目存入 `ip_bans` 表。
 - 被拦截的请求写入 `security_events` 表（含 IP 属地、路径、UA、站点、账号、计数），按保留天数自动清理，并提供按类型、日期、高频 IP 与高频路径汇总的攻击报表。
 - 管理员与白名单 IP 不计数；只统计写操作请求；启用后原有的 `LimiterGuard` 自动让位，避免重复计数和重复挑战。
-- 管理端「安全防护」页面接管了 `security` 段——限频与不计入限频的路径、黑白名单、封禁名单、报表与逐条记录——可在线上修改（只补丁 `security` YAML，保留注释，不重启服务）；验证码的启用开关、类型与服务商密钥属于站点配置，放在「站点配置 → 验证码」中维护。「系统设置」里不再重复列出这两段。
-
-详见 [docs/docs/zh/guide/backend/security.md](docs/docs/zh/guide/backend/security.md)。
+- 管理端「安全防护」页面接管了 `security` 段——限频与不计入限频的路径、黑白名单、封禁名单、报表与逐条记录——可在线上修改，不重启服务；验证码设置位于「站点配置 → 验证码」。
 
 ### 管理端控制台
 
-`ui/artalk-sidebar` 是评论组件用 iframe 打开的那一页。本仓库 用当前主流技术栈整体重写了它，而不是继续维护旧版 Vue 组件：
+`ui/artalk-sidebar` 是评论组件用 iframe 打开的那一页，已用当前主流技术栈整体重写：
 
-- React 19 + HeroUI v3（`@heroui/react`、`@heroui/styles`）+ Tailwind CSS v4（oklch 设计变量），路由用 TanStack Router（hash 模式，iframe 内可直接工作），服务端状态交给 TanStack Query。
-- 页面逻辑保持不变：总览、评论、审核、页面、用户、站点、迁移、设置、安全、账户；并共用一套外壳——桌面为左侧菜单栏，中等宽度收成图标栏，手机上变成底部标签栏，同一份构建在 430px 的 iframe 与完整浏览器窗口里都成立。
+- React 19 + HeroUI v3 + Tailwind CSS v4（oklch 设计变量），路由用 TanStack Router（hash 模式），服务端状态交给 TanStack Query。
+- 页面涵盖总览、评论、审核、页面、用户、站点、迁移、设置、安全、智能体与账户，并共用一套外壳——桌面为左侧菜单栏，中等宽度收成图标栏，手机上变成底部标签栏，同一份构建在 iframe 与完整浏览器窗口里都成立。
 - 控制台分「管理 / 用户」两种视角：管理员在左侧顶部切换，普通用户只会看到「我的」页面（我的评论、账户），菜单、路由与数据范围都随视角变化。
-- 登录页内置在控制台里：账号密码登录、邮箱验证码注册、找回密码，以及后端启用后的第三方登录。当控制台自身的域名不在可信域名列表时，第三方按钮会禁用并给出说明——否则回调会被拒绝。
+- 登录页内置在控制台里：密码登录、邮箱验证码注册、找回密码，以及后端启用后的第三方登录；当控制台自身的域名不在可信域名列表时，第三方按钮会禁用并给出说明。
 - 评论列表没有重写：页面直接挂载评论组件自己的列表元素，渲染、回复、审核与 AI 助手的行为与公开版本完全一致。
-- 请求依旧走组件的 API 客户端（`ctx.getApi()`），令牌、访客凭证与错误提示沿用原逻辑；本次重写没有改动后端。
-- 同一个能力只有一套实现：所有列表共用同一个分页组件（带省略号的页码、首页/末页跳转、总条数与每页条数选择，选择会被记住），评论卡片的样式集中在一份样式表（`src/styles/comments.css`）里，不再出现同一类组件多套设计。
-- 控制台可在「站点配置」页改名称、图标、介绍、验证码，并注入自定义 CSS / JS；站点信息存放在配置文件的 `site.console` 段，验证码存放在 `site.captcha` 段，由 `GET/PUT /api/v2/sidebar/console` 与 `PUT /api/v2/security/config` 读写，名称与介绍也会显示在登录页。
-- 「我的账户」页集中了个人资料、修改密码、第三方绑定与退出登录；右上角头像打开的账户菜单可以直接到这一页、在管理与用户视角间切换，或退出登录。控制台嵌在 iframe 里时，宿主页面的关闭按钮可能盖住头像，但同样的功能在导航和这个页面上都还在。
-- 控制台的 9 种语言必须同步（`src/i18n-en.ts` 定义消息结构），且不含任何与具体部署相关的个人化内容。
+- 控制台可在「站点配置」页修改名称、图标、介绍、验证码，并注入自定义 CSS / JS；站点信息存放在 `site.console` 段，由 `GET/PUT /api/v2/sidebar/console` 读写。
+- 控制台的 9 种语言保持同步，且不含任何与具体部署相关的个人化内容。
 
-### IPv6 IP 属地
+### 其他改动
 
-IP 属地支持单独配置 IPv6 的 ip2region `.xdb` 数据库：
+- 审核记录与智能体活动日志、审核快捷操作、总览页面，以及默认中文、支持 9 种语言的管理端。
+- 通用 OAuth 2.0 登录与 OIDC SSO 令牌交换。
+- 用户自助账户页面：修改密码、绑定/解绑第三方账号与安全设置。
+- 新增 Lsky Pro 兰空图床 API 上传，同时保留 Upgit 上传方式。
+- IPv6 的 ip2region 数据库可单独配置。
+- 独立的持续集成、持续交付与 Docker 发布流程：手动触发发布，容器镜像发布到 GitHub Container Registry。
 
-~~~yaml
-site:
-  ip_region:
-    db_path: ./data/ip2region.xdb
-    db_path_v6: ./data/ip2region_v6.xdb
-~~~
-
-IPv4 使用 `db_path`，IPv6 在配置了 `db_path_v6` 且文件存在时使用 IPv6 数据库；未配置时继续使用原有逻辑。
-
-### CI/CD 和 Docker 发布
-
-本仓库清理了不适合自己的 npm 包、文档、E2E 和部分强绑定上游的 Action，并将发布流程改为手动触发。
-
-在 GitHub Actions 中手动执行发布工作流时填写版本号，例如 `v1.0.0`，流程会：
-
-1. 创建或更新对应版本标签。
-2. 构建各平台二进制文件。
-3. 创建 GitHub Release 并上传二进制文件。
-4. 构建并推送 Docker 镜像到 GitHub Container Registry：`ghcr.io/qingyu-org/commits`。
-
-镜像同时提供版本号标签（如 `v2.11.6`）、`latest` 和 `sha` 标签。旧的 Docker Hub 镜像 `willowgod/commits` 已停止更新。
-
-GHCR 使用仓库自带的 `GITHUB_TOKEN` 推送，发布工作流需要 `packages: write` 权限，无需额外配置 Docker Hub 密钥。
-
-如果国内访问 `ghcr.io` 较慢，可以尝试镜像站：
-
-```bash
-docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
-```
-
-`dry_run` 用于只执行构建和检查、不创建 Release 或推送镜像。正常发布时保持关闭。
+上游评论接口与基础能力继续可用，包括 Markdown、嵌套评论、多站点管理、邮件通知、验证码、关键词审核、多种数据库、Docker 部署、多语言、暗色模式、懒加载、灯箱和 IP 属地。
 
 ## 本地调试
 
 ### 环境要求
 
 - Go 版本以 [go.mod](./go.mod) 为准。
-- Node.js 和 pnpm 版本以根目录 [package.json](./package.json) 为准。
+- Node.js 与 pnpm 版本以根目录 [package.json](./package.json) 为准。
 
 启动后端服务：
 
@@ -203,7 +208,7 @@ go run . -c .\artalk.yml server --host 127.0.0.1 --port 23366
 pnpm dev:sidebar
 ~~~
 
-开发调试时不需要先构建整个项目。管理端开发服务器会提供热更新；只有发布或验证产物时才需要执行构建。
+开发调试时不需要先构建整个项目；管理端开发服务器提供热更新，只有发布或验证产物时才需要执行构建。
 
 ### 创建管理员
 
@@ -213,52 +218,9 @@ pnpm dev:sidebar
 go run . -c .\artalk.yml admin --name admin --email admin@example.com --password "替换成强密码"
 ~~~
 
-仓库不提供固定的默认管理员密码。管理员账号由上述命令创建，密码应使用自己的强密码。
+仓库不提供固定的默认管理员密码，请使用自己的强密码。
 
-默认本地数据位置为：
-
-~~~text
-.\data\artalk.db
-.\data\artalk.log
-~~~
-
-`data/`、`artalk.yml` 和日志文件已加入 `.gitignore`，不会进入 Git 提交。
-
-## Docker 使用
-
-~~~bash
-docker run -d \
-  --name artalk \
-  -p 8080:23366 \
-  -v "$(pwd)/data:/data" \
-  -e TZ=Asia/Shanghai \
-  -e ATK_SERVER_LOCALE=zh-CN \
-  -e ATK_SITE_NAME="我的站点" \
-  -e ATK_SITE_URL="https://example.com" \
-  ghcr.io/qingyu-org/commits:latest
-~~~
-
-生产环境建议挂载独立的数据目录，并通过环境变量或配置文件注入数据库、管理员、邮件、OAuth 和 AI 密钥，不要把密钥提交到仓库。
-
-镜像发布在 GitHub Container Registry，提供 `latest` 与版本号标签；旧的 Docker Hub 镜像 `willowgod/commits` 已停止更新。国内访问 `ghcr.io` 不畅时，可尝试镜像站 `ghcr.jnu.edu.cn`：
-
-~~~bash
-docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
-~~~
-
-## 使用原版功能
-
-本仓库 继续包含上游的基础能力，包括：
-
-- Markdown、表情包、图片上传和评论回复
-- 多站点、页面管理、评论搜索、置顶和投票
-- 邮件通知、Webhook 和多种管理员通知方式
-- 验证码、关键词审核、Akismet、腾讯云和阿里云审核
-- SQLite、MySQL、PostgreSQL、SQL Server
-- Docker、二进制和源码部署
-- 多语言、暗色模式、懒加载、灯箱和 IP 属地
-
-完整的原版配置和 API 说明请以上游 [文档](https://artalk.js.org) 为准。
+默认本地数据位置为 `.\data\artalk.db` 与 `.\data\artalk.log`；`data/`、`artalk.yml` 和日志文件已加入 `.gitignore`，不会进入 Git 提交。
 
 ## 同步上游
 
@@ -268,8 +230,14 @@ git fetch upstream
 git rebase upstream/master
 ~~~
 
-如果上游改动与本仓库的定制功能发生冲突，应优先检查审核器、配置结构、管理端页面和发布工作流。完成变基（rebase）后重新执行后端测试和管理端构建。
+如果上游改动与本仓库的定制功能发生冲突，应优先检查审核器、配置结构、管理端页面和发布流程。完成变基后重新执行后端测试和管理端构建。
+
+## 致谢
+
+清羽评论离不开 [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) 的作者与贡献者。评论组件、核心评论系统、配置模型与文档基础均来自上游 Artalk，本分支在此基础上继续维护，谨此致谢；同时也感谢为本仓库以及所依赖的开源项目作出贡献的每一位参与者。
+
+[![贡献者](https://contrib.rocks/image?repo=qingyu-org/Comments)](https://github.com/qingyu-org/Comments/graphs/contributors)
 
 ## 许可证
 
-本项目遵循 [MIT License](./LICENSE)。
+本项目遵循 [MIT 许可证](./LICENSE)。

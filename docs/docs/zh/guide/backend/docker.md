@@ -2,12 +2,12 @@
 
 清羽评论提供后端程序的 Docker 镜像，以便加速部署流程，提供一个良好的部署体验。
 
-镜像发布在 GitHub Container Registry：`ghcr.io/qingyu-org/commits`，版本随代码仓库的 [Releases](https://github.com/qingyu-org/Commits/releases) 保持同步。旧的 Docker Hub 镜像 `willowgod/commits` 已停止更新。
+镜像发布在 GitHub Container Registry：`ghcr.io/qingyu-org/comments`，版本随代码仓库的 [Releases](https://github.com/qingyu-org/Comments/releases) 保持同步。
 
 ## 镜像拉取
 
 ```bash
-docker pull ghcr.io/qingyu-org/commits:latest
+docker pull ghcr.io/qingyu-org/comments:latest
 ```
 
 ## 国内镜像
@@ -15,7 +15,7 @@ docker pull ghcr.io/qingyu-org/commits:latest
 如果访问 `ghcr.io` 较慢，可以尝试镜像站：
 
 ```bash
-docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
+docker pull ghcr.jnu.edu.cn/qingyu-org/comments:latest
 ```
 
 ## 容器创建
@@ -29,7 +29,7 @@ docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
 ## 生成配置文件
 
 ```bash
-docker run -it -v $(pwd)/data:/data --rm ghcr.io/qingyu-org/commits:latest gen config data/artalk.yml
+docker run -it -v $(pwd)/data:/data --rm ghcr.io/qingyu-org/comments:latest gen config data/artalk.yml
 ```
 
 ## 重启
@@ -71,11 +71,11 @@ docker-compose up -d
 ```bash
 docker stop artalk
 docker rm artalk
-docker pull ghcr.io/qingyu-org/commits:latest
+docker pull ghcr.io/qingyu-org/comments:latest
 ```
 
 ::: tip
-突破性变动请注意查看版本更新日志中的提示：[Releases](https://github.com/qingyu-org/Commits/releases)
+突破性变动请注意查看版本更新日志中的提示：[Releases](https://github.com/qingyu-org/Comments/releases)
 :::
 
 ## 历史版本
@@ -83,7 +83,7 @@ docker pull ghcr.io/qingyu-org/commits:latest
 镜像会随代码仓库 tags 自动构建发布，您可拉取不同版本号的镜像。
 
 ```bash
-docker pull ghcr.io/qingyu-org/commits:版本号
+docker pull ghcr.io/qingyu-org/comments:版本号
 ```
 
 ## 进入容器

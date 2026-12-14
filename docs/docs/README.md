@@ -1,8 +1,8 @@
-# Artalk Fork Documentation
+# Qingyu Comments Documentation
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/6580cce0-4b27-465e-8d73-1e6a832942e9/deploy-status)](https://app.netlify.com/sites/artalk/deploys)
 
-Documentation for the [qingyu-org/Commits](https://github.com/qingyu-org/Commits) repository (清羽评论). It is based on the upstream [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) documentation and includes fork-specific configuration and feature notes where applicable. For upstream-only behavior, use the official documentation at [artalk.js.org](https://artalk.js.org).
+Documentation for the [qingyu-org/Comments](https://github.com/qingyu-org/Comments) repository (清羽评论). It is based on the upstream [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) documentation and includes fork-specific configuration and feature notes where applicable. For upstream-only behavior, use the official documentation at [artalk.js.org](https://artalk.js.org).
 
 ## Build
 

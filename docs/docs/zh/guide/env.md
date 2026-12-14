@@ -19,7 +19,7 @@ version: '3.8'
 services:
   artalk:
     container_name: artalk
-    image: ghcr.io/qingyu-org/commits:latest
+    image: ghcr.io/qingyu-org/comments:latest
     restart: unless-stopped
     ports:
       - 8080:23366

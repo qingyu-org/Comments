@@ -18,7 +18,7 @@ jobs:
       - name: Print done info
         run: |
           echo "Finished build and publish ${{ inputs.version }}"
-          echo "Docker Image: ghcr.io/qingyu-org/commits:${{ inputs.version }}"
-          echo "Docker Package: https://github.com/qingyu-org/Commits/pkgs/container/commits"
-          echo "Mainland China mirror: ghcr.jnu.edu.cn/qingyu-org/commits:${{ inputs.version }}"
+          echo "Docker Image: ghcr.io/qingyu-org/comments:${{ inputs.version }}"
+          echo "Docker Package: https://github.com/qingyu-org/Comments/pkgs/container/comments"
+          echo "Mainland China mirror: ghcr.jnu.edu.cn/qingyu-org/comments:${{ inputs.version }}"
           echo "GitHub Release: https://github.com/${{ github.repository }}/releases/tag/${{ inputs.version }}"

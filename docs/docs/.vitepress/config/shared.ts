@@ -55,7 +55,7 @@ export const shared = defineConfig({
   metaChunk: true,
 
   themeConfig: {
-    socialLinks: [{ icon: 'github', link: 'https://github.com/qingyu-org/Commits' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/qingyu-org/Comments' }],
 
     search: {
       provider: 'algolia',
@@ -73,7 +73,7 @@ export const shared = defineConfig({
     },
     plugins: [
       GitChangelog({
-        repoURL: () => 'https://github.com/qingyu-org/Commits',
+        repoURL: () => 'https://github.com/qingyu-org/Comments',
         mapAuthors: [
           {
             name: 'qwqcode',

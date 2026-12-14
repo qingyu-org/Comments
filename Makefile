@@ -2,10 +2,6 @@ PKG_NAME    := github.com/artalkjs/artalk/v2
 BIN_NAME	:= ./bin/artalk
 LDFLAGS     := -s -w
 
-ifneq ($(strip $(VERSION)),)
-LDFLAGS += -X '$(PKG_NAME)/internal/config.Version=$(VERSION)'
-endif
-
 ifneq ($(strip $(COMMIT_HASH)),)
 LDFLAGS += -X '$(PKG_NAME)/internal/config.buildCommitHash=$(COMMIT_HASH)'
 endif

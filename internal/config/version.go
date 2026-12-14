@@ -9,6 +9,11 @@ import (
 // The version of Artalk
 //
 // Which is automatically set by the CI release workflow
+//
+// Keep this value aligned with ui/artalk/package.json and upstream Artalk.
+// Fork release tags (for example the GHCR image tag v2.12.1) are release
+// identifiers only and must not replace the internal app version, otherwise
+// the widget's version-check plugin reports a client/server mismatch.
 var Version = "v2.10.1"
 
 // buildCommitHash is optionally set by build scripts when the VCS metadata is

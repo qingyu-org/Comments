@@ -1,31 +1,47 @@
 <p align="center">
-<img src="https://user-images.githubusercontent.com/22412567/171680920-6e74b77c-c565-487b-bff1-4f94976ecbe7.png" alt="Artalk" width="100%">
+  <img src="./assets/logo.png" alt="清羽评论 ロゴ" width="128" height="128">
 </p>
 
-# 清羽评论 (Qingyu Comments)
+<h1 align="center">清羽评论</h1>
 
-[![Latest Release](https://img.shields.io/github/v/release/qingyu-org/Commits?style=flat-square)](https://github.com/qingyu-org/Commits/releases)
-[![GHCR](https://img.shields.io/badge/ghcr.io-qingyu--org%2Fcommits-blue?style=flat-square)](https://github.com/qingyu-org/Commits/pkgs/container/commits)
-[![Go Reference](https://pkg.go.dev/badge/github.com/artalkjs/artalk/v2.svg)](https://pkg.go.dev/github.com/artalkjs/artalk/v2)
-[![License](https://img.shields.io/github/license/qingyu-org/Commits?style=flat-square)](./LICENSE)
+<p align="center">
+  ブログ・ウェブサイト・ウェブアプリケーションのための、セルフホスト型コメントシステム——<br>
+  <a href="https://github.com/ArtalkJS/Artalk">Artalk</a> をベースに継続メンテナンスしている Fork です。
+</p>
 
-[ホームページ](https://artalk.js.org) • [ドキュメント](https://artalk.js.org/en/guide/deploy.html) • [リリース](https://github.com/qingyu-org/Commits/releases) • [コンテナイメージ](https://github.com/qingyu-org/Commits/pkgs/container/commits) • [English](./README.md) • [简体中文](./README.zh.md)
+<p align="center">
+  <a href="https://github.com/qingyu-org/Comments/releases"><img src="https://img.shields.io/github/v/release/qingyu-org/Comments?style=flat-square&label=latest%20release" alt="Latest release"></a>
+  <a href="https://github.com/qingyu-org/Comments/pkgs/container/comments"><img src="https://img.shields.io/badge/GHCR-qingyu--org%2Fcomments-blue?style=flat-square" alt="GHCR image"></a>
+  <a href="https://github.com/qingyu-org/Comments/blob/master/LICENSE"><img src="https://img.shields.io/github/license/qingyu-org/Comments?style=flat-square&label=license" alt="License"></a>
+</p>
 
-Artalk は直感的かつ高機能なコメントシステムで、あらゆるブログ、ウェブサイト、ウェブアプリケーションにすぐに導入できます。
+<p align="center">
+  <a href="https://artalk.js.org">ドキュメント</a> ·
+  <a href="https://github.com/qingyu-org/Comments/releases">リリース</a> ·
+  <a href="https://github.com/qingyu-org/Comments/pkgs/container/comments">コンテナイメージ</a> ·
+  <a href="./README.md">English</a> ·
+  <a href="./README.zh.md">简体中文</a>
+</p>
+
+---
+
+## 概要
+
+**清羽评论**（`qingyu-comments`）は [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) をベースにしたセルフホスト型コメントシステムの Fork です。直感的で高機能なコメントシステムを、あらゆるブログ、ウェブサイト、ウェブアプリケーションへすぐに導入できます。
 
 - 🍃 クライアントは約 40KB、純粋な Vanilla JS で作られており、フレームワークに依存しません
 - 🍱 サーバーは Golang を採用し、効率的かつ軽量なクロスプラットフォーム性能を提供します
 - 🐳 Docker によるワンクリックデプロイで、手軽かつ高速に導入できます
 - 🌈 オープンソースソフトウェアで、プライバシーを最優先にセルフホストできます
 
-このリポジトリは **清羽评论 (Qingyu Comments)** です。[ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) をベースにした個人メンテナンスの Fork で、上流のクライアント API と基本的なコメント機能との互換性を維持し、バックエンド、管理コンソール、セルフホスト運用向けの機能を中心に変更しています。
+本 Fork は上流のクライアント API と基本的なコメント機能との互換性を維持し、バックエンド、管理コンソール、セルフホスト運用向けの機能を中心に変更しています。
 
 > **アップグレードの前に:** 上流の Artalk から本 Fork へはアップグレードできますが、本 Fork は**上流への追随を保証せず**、**上流へダウングレードできない可能性**があります。エクスポート形式は上流と同一であることを保証し、コメントデータは問題なく移行できます。一方、ページの PV や、デプロイ側で別途収集している UV・アクセスログなどのサイトアクセスデータはエクスポートに含まれず、失われる可能性があります。必要ならデータベースファイルを直接バックアップしてください。詳しくは下記「アップグレード・ダウングレードとデータ互換性」を参照してください。
 
 ## Fork と上流リポジトリ
 
 - 上流リポジトリ: [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk)
-- 現在のリポジトリ: [qingyu-org/Commits](https://github.com/qingyu-org/Commits)
+- 現在のリポジトリ: [qingyu-org/Comments](https://github.com/qingyu-org/Comments)
 - 上流ドキュメント: [artalk.js.org](https://artalk.js.org)
 - `master` は `upstream/master` をベースとしており、Fork 固有のコミットはこのリポジトリに保持して手動で同期しています。
 - 独自の npm クライアントパッケージは公開していません。フロントエンドクライアントは上流版をベースとし、サーバーと管理コンソールをこのリポジトリで保守しています。
@@ -73,7 +89,7 @@ Artalk は直感的かつ高機能なコメントシステムで、あらゆる�
 - 設定した窓の中で繰り返し超過した IP は自動で BAN され、手動・CIDR の BAN は `ip_bans` に保存されます（設定ファイル由来のエントリはコンソールでは読み取り専用）。
 - 拒否されたリクエストは `security_events` に保存され（IP 地域、パス、UA、サイト、アカウント、回数）、保持期間後に削除され、種類・日付・上位 IP・上位パスで集計したレポートになります。
 - 管理者とホワイトリストの IP はカウントされず、書き込みメソッドのみが対象です。有効化すると従来の `LimiterGuard` は動作を譲り、二重のカウントやチャレンジは発生しません。
-- 管理コンソールの「安全防护」ページが `security` ブロック（レート制限と除外パス、ホワイトリスト・ブラックリスト、BAN 一覧、レポート、個別記録）を引き受け、その場で編集します（YAML パッチでコメントを保持し、再起動なしで反映）。CAPTCHA の有効化・種類・各プロバイダのキーはサイト設定として「站点配置 → 验证码」で管理します。「系统设置」ではどちらのブロックも表示しません。
+- 管理コンソールの「セキュリティ保護」ページが `security` ブロック（レート制限と除外パス、ホワイトリスト・ブラックリスト、BAN 一覧、レポート、個別記録）を引き受け、その場で編集します（YAML パッチでコメントを保持し、再起動なしで反映）。CAPTCHA の有効化・種類・各プロバイダのキーはサイト設定として「サイト設定 → キャプチャ」で管理します。「システム設定」ではどちらのブロックも表示しません。
 
 ### 管理コンソール
 
@@ -92,7 +108,7 @@ Artalk は直感的かつ高機能なコメントシステムで、あらゆる�
 
 ### その他の Fork 固有の変更
 
-- モデレーションと AI アシスタントのログ、レビュー操作、ダッシュボード、中文をデフォルトとした管理コンソール。
+- モデレーションと AI アシスタントのログ、レビュー操作、ダッシュボード、中国語を既定とした管理コンソール。
 - 汎用 OAuth 2.0 ログインと OIDC SSO トークン交換。
 - Upgit を残したまま、Lsky Pro への直接画像アップロードに対応。
 - IPv6 用 ip2region データベースを個別に設定可能。
@@ -154,7 +170,7 @@ rebase 後は、モデレーション処理、設定メタデータ、管理コ�
 
 ## インストール
 
-Docker でワンステップで Artalk サーバーをデプロイ:
+Docker でワンステップで清羽评论サーバーをデプロイ:
 
 ```bash
 docker run -d \
@@ -165,18 +181,18 @@ docker run -d \
     -e "ATK_SERVER_LOCALE=en" \
     -e "ATK_SITE_NAME=Qingyu Comments" \
     -e "ATK_SITE_URL=https://example.com" \
-    ghcr.io/qingyu-org/commits:latest
+    ghcr.io/qingyu-org/comments:latest
 ```
 
 コンテナイメージは GitHub Container Registry で公開しています：
 
-- `ghcr.io/qingyu-org/commits:latest`
-- `ghcr.io/qingyu-org/commits:<version>`
+- `ghcr.io/qingyu-org/comments:latest`
+- `ghcr.io/qingyu-org/comments:<version>`
 
-旧 Docker Hub イメージ（`willowgod/commits`）は更新を停止しました。中国本土で `ghcr.io` が遅い場合は、ミラーを試してください：
+中国本土で `ghcr.io` が遅い場合は、ミラーを試してください：
 
 ```bash
-docker pull ghcr.jnu.edu.cn/qingyu-org/commits:latest
+docker pull ghcr.jnu.edu.cn/qingyu-org/comments:latest
 ```
 
 Artalk クライアントをウェブページに組み込む:
@@ -204,30 +220,12 @@ Artalk.init({
 
 コードベースの扱い方、ローカル開発環境のセットアップ、変更の貢献については [開発](https://artalk.js.org/en/develop/) と [コントリビューション](./CONTRIBUTING.md) をご覧ください。
 
-## コントリビューター
+## 謝辞
 
-皆さんの貢献はオープンソースコミュニティを豊かにし、学び、ひらめき、イノベーションを育みます。私たちは皆さんの参加を心から大切にしています。私たちのコミュニティに欠かせない存在でいてくれて、ありがとうございます！🥰
+清羽评论は [ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk) の作者とコントリビューターの成果なしには成り立ちません。コメントウィジェット、コアのコメント機能、設定モデル、ドキュメントの基盤は上流の Artalk に由来しており、この Fork はその上に感謝をもって成り立っています。本リポジトリや依存するオープンソースプロジェクトに貢献してくださるすべての方々にも感謝します。
 
-[![](https://contrib.rocks/image?repo=ArtalkJS/Artalk)](https://github.com/ArtalkJS/Artalk/graphs/contributors)
-
-## サポーター
-
-[![Stargazers repo roster for @ArtalkJS/Artalk](https://reporoster.com/stars/ArtalkJS/Artalk)](https://github.com/ArtalkJS/Artalk/stargazers)
-
-## Repobeats アナリティクス
-
-![Alt](https://repobeats.axiom.co/api/embed/a9fc9191ac561bc5a8ee2cddc81e635ecaebafb6.svg 'Repobeats analytics image')
-
-## Stargazer の推移
-
-<a href="https://trendshift.io/repositories/6290" target="_blank"><img src="https://trendshift.io/api/badge/repositories/6290" alt="ArtalkJS%2FArtalk | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-[![Stargazers over time](https://starchart.cc/ArtalkJS/Artalk.svg)](https://starchart.cc/ArtalkJS/Artalk)
+[![コントリビューター](https://contrib.rocks/image?repo=qingyu-org/Comments)](https://github.com/qingyu-org/Comments/graphs/contributors)
 
 ## ライセンス
 
 [MIT](./LICENSE)
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FArtalkJS%2FArtalk.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FArtalkJS%2FArtalk?ref=badge_shield)
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FArtalkJS%2FArtalk.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FArtalkJS%2FArtalk?ref=badge_large)

@@ -2,7 +2,7 @@ style: github
 template: CHANGELOG.tpl.md
 info:
   title: CHANGELOG
-  repository_url: https://github.com/qingyu-org/Commits
+  repository_url: https://github.com/qingyu-org/Comments
 options:
   tag_filter_pattern: "^v"
   sort: date

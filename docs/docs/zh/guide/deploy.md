@@ -19,13 +19,13 @@ docker run -d \
     -e "ATK_SERVER_LOCALE=zh-CN" \
     -e "ATK_SITE_NAME=Artalk 的博客" \
     -e "ATK_SITE_URL=https://example.com" \
-    ghcr.io/qingyu-org/commits:latest
+    ghcr.io/qingyu-org/comments:latest
 ```
 
 （注意：我们也提供了 [Docker Compose](#docker-compose) 的配置文件）。
 
 ::: tip Docker 镜像
-镜像发布在 GitHub Container Registry：`ghcr.io/qingyu-org/commits`。旧的 Docker Hub 镜像已停止更新；国内访问 `ghcr.io` 不畅时，可尝试 `ghcr.jnu.edu.cn/qingyu-org/commits:latest`。
+镜像发布在 GitHub Container Registry：`ghcr.io/qingyu-org/comments`。国内访问 `ghcr.io` 不畅时，可尝试 `ghcr.jnu.edu.cn/qingyu-org/comments:latest`。
 :::
 
 执行命令创建管理员账户：
@@ -143,7 +143,7 @@ version: '3.8'
 services:
   artalk:
     container_name: artalk
-    image: ghcr.io/qingyu-org/commits:latest
+    image: ghcr.io/qingyu-org/comments:latest
     restart: unless-stopped
     ports:
       - 8080:23366
