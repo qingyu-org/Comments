@@ -35,7 +35,7 @@ artalk gen conf -lang zh-CN ./artalk.yml
 ### 命令行下载配置文件
 
 ```bash
-wget -O artalk.yml https://raw.githubusercontent.com/ArtalkJS/Artalk/master/conf/artalk.example.zh-CN.yml
+wget -O artalk.yml https://raw.githubusercontent.com/qingyu-org/Comments/master/conf/artalk.example.zh-CN.yml
 ```
 
 ## 加密密钥 `server.app_key`

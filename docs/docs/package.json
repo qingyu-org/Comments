@@ -1,11 +1,11 @@
 {
   "name": "docs",
   "version": "2.0.0",
-  "description": "Artalk documentation",
+  "description": "Qingyu Comments documentation",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ArtalkJS/Artalk",
+    "url": "https://github.com/qingyu-org/Comments",
     "directory": "docs/docs"
   },
   "private": true,

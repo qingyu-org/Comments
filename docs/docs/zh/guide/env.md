@@ -402,6 +402,6 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 
 通过 `ATK_DEBUG=1` 启用开发者模式。
 
-本文档由 Artalk 开发者工具自动生成，执行 `make update-conf-docs` 根据模版配置文件 ([conf/artalk.example.zh-CN.yml](https://github.com/ArtalkJS/Artalk/tree/master/conf/artalk.example.zh-CN.yml)) 中的注释更新本页内容。
+本文档由 Artalk 开发者工具自动生成，执行 `make update-conf-docs` 根据模版配置文件 ([conf/artalk.example.zh-CN.yml](https://github.com/qingyu-org/Comments/tree/master/conf/artalk.example.zh-CN.yml)) 中的注释更新本页内容。
 
-相关代码位于 [@ArtalkJS/Artalk:/internal/config/](https://github.com/ArtalkJS/Artalk/tree/master/internal/config/) 目录。
+相关代码位于 [@qingyu-org/Comments:/internal/config/](https://github.com/qingyu-org/Comments/tree/master/internal/config/) 目录。

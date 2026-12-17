@@ -63,7 +63,7 @@ export const en = defineConfig({
             { text: 'Reverse Proxy', link: '/en/guide/backend/reverse-proxy.md' },
             {
               text: 'Compile Source',
-              link: 'https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md',
+              link: 'https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md',
             },
             { text: 'Program Upgrade', link: '/en/guide/backend/update.md' },
             { text: 'Docker', link: '/en/guide/backend/docker.md' },
@@ -77,7 +77,7 @@ export const en = defineConfig({
             { text: 'Development Instructions', link: '/en/develop/index.md' },
             {
               text: 'Contribution Guide',
-              link: 'https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md',
+              link: 'https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md',
               target: '_blank',
             },
             { text: 'Import to Blog', link: '/en/develop/import-blog.md' },

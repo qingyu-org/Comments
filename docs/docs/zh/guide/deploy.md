@@ -71,7 +71,7 @@ Artalk.init({
 
 ## 二进制文件
 
-1. [GitHub Release](https://github.com/ArtalkJS/Artalk/releases) 下载程序压缩包
+1. [GitHub Release](https://github.com/qingyu-org/Comments/releases) 下载程序压缩包
 2. 解压 `tar -zxvf artalk_版本号_系统_架构.tar.gz`
 3. 运行 `./artalk server`
 4. 在你的网页中配置和初始化 Artalk 客户端：
@@ -320,4 +320,4 @@ ArtalkLite 是一个轻量级的精简 Artalk 客户端，体积更小、更简�
 
 ## 开发环境
 
-请参考：[开发者指南](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md)。
+请参考：[开发者指南](https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md)。

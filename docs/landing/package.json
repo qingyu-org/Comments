@@ -5,7 +5,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ArtalkJS/Artalk",
+    "url": "https://github.com/qingyu-org/Comments",
     "directory": "docs/landing"
   },
   "scripts": {

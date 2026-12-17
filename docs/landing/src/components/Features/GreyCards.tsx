@@ -51,11 +51,11 @@ export const GreyCardsFeature: React.FC = () => {
           <div className="window-body">
             <div className="cmd-row">
               <div className="prompt">$</div>
-              <div className="command">docker pull artalk/artalk</div>
+              <div className="command">docker pull ghcr.io/qingyu-org/comments:latest</div>
             </div>
             <div className="cmd-row">
               <div className="prompt">$</div>
-              <div className="command">docker run -d -p 8080:23366 artalk/artalk</div>
+              <div className="command">docker run -d -p 8080:23366 ghcr.io/qingyu-org/comments:latest</div>
             </div>
           </div>
         </div>

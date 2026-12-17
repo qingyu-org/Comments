@@ -31,7 +31,7 @@ func TestUpgradeWithoutApplicableRelease(t *testing.T) {
 			calls := 0
 			http.DefaultTransport = updateTransport(func(r *http.Request) (*http.Response, error) {
 				calls++
-				require.Equal(t, "https://api.github.com/repos/ArtalkJS/Artalk/releases", r.URL.String())
+				require.Equal(t, "https://api.github.com/repos/qingyu-org/Comments/releases", r.URL.String())
 				return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(tc.body)), Request: r}, nil
 			})
 			command := NewUpgradeCommand()

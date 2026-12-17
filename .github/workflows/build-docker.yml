@@ -82,6 +82,7 @@ jobs:
           file: ./Dockerfile
           build-args: |
             SKIP_UI_BUILD=true
+            APP_COMMIT_HASH=${{ github.sha }}
           platforms: ${{ inputs.target }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

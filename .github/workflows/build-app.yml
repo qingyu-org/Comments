@@ -83,7 +83,7 @@ jobs:
           # copy config file
           cp conf/artalk.example.yml artalk.yml
 
-      - name: Print Relase Notes
+      - name: Print Release Notes
         run: cat local/release-notes.md
 
       - name: Build and Release

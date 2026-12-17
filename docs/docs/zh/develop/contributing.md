@@ -2,14 +2,14 @@
 
 本指南帮助开发者了解如何在 Artalk 项目中贡献代码、文档、测试和反馈。我们欢迎所有形式的贡献，无论是大型功能开发、小型修复、文档改进还是测试。我们相信每一个贡献都是推动项目前进的重要一环。
 
-本指南包含多语言版本：[English](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md) • [简体中文](https://artalk.js.org/develop/contributing.html)
+本指南包含多语言版本：[English](https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md) • [简体中文](https://github.com/qingyu-org/Comments/blob/master/docs/docs/zh/develop/contributing.md)
 
 ## 克隆仓库
 
 克隆仓库：
 
 ```sh
-git clone https://github.com/ArtalkJS/Artalk.git
+git clone https://github.com/qingyu-org/Comments.git
 ```
 
 建议你先 fork 仓库，然后克隆 fork 后的仓库。
@@ -17,7 +17,7 @@ git clone https://github.com/ArtalkJS/Artalk.git
 导航到目录：
 
 ```sh
-cd Artalk
+cd Comments
 ```
 
 ## 开发环境
@@ -72,7 +72,7 @@ cd Artalk
   你可以探索 `Makefile` 中的过程和命令。
 
 - **GitHub 上的自动化 CI**：
-  GitHub 上的自动化 CI 流水线位于 `.github/workflows` 目录中，负责构建前端、后端和 Docker 镜像，发布 Docker 镜像到 Docker Hub，处理 npm 包发布，并创建 GitHub Releases，同时测试前端和后端。
+  GitHub 上的自动化 CI 流水线位于 `.github/workflows` 目录中，负责测试前端和后端、构建并发布 Docker 镜像到 GitHub Container Registry，以及创建 GitHub Releases。
 
 以下部分提供了更详细的开发工作流程信息。
 
@@ -352,4 +352,4 @@ make update-i18n
 
 通过合作，我们可以创建一个更加健壮和多功能的平台，造福整个社区。你的独特见解和专业知识是无价的，只有共同努力，我们才能实现显著的进步。无论你是经验丰富的开发者，还是刚刚起步的新手，我们的项目中总有你可以贡献的一席之地。
 
-如果你有任何问题或需要帮助，请随时在我们的 GitHub 页面上的 issue 部分提问：<https://github.com/ArtalkJS/Artalk/issues>。再次感谢你的支持，我们期待与你合作。
+如果你有任何问题或需要帮助，请随时在我们的 GitHub 页面上的 issue 部分提问：<https://github.com/qingyu-org/Comments/issues>。再次感谢你的支持，我们期待与你合作。

@@ -23,7 +23,7 @@ func NewUpgradeCommand() *cobra.Command {
 		Run: func(cmd *cobra.Command, args []string) {
 			log.Info(i18n.T("Checking for updates") + "...")
 
-			latest, found, err := selfupdate.DetectLatest("ArtalkJS/Artalk")
+			latest, found, err := selfupdate.DetectLatest("qingyu-org/Comments")
 			if err != nil {
 				log.Fatal("Error occurred while detecting version: ", err)
 			}

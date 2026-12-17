@@ -11,7 +11,7 @@ export const Footer: React.FC = () => {
       <div className="footer-see-more-link container">
         <a
           className="link"
-          href="https://github.com/ArtalkJS/Artalk"
+          href="https://github.com/qingyu-org/Comments"
           target="_blank"
           rel="noreferrer"
         >
@@ -30,9 +30,9 @@ export const Footer: React.FC = () => {
 
       <div className="app-grey-bg app-footer-wrap">
         <div className="app-footer container">
-          <div className="brand">Artalk</div>
+          <div className="brand">清羽评论</div>
           <div className="copyright">
-            The Artalk. Made with <span className="red">♥️</span>.
+            Qingyu Comments. Made with <span className="red">♥️</span>.
           </div>
         </div>
       </div>

@@ -68,7 +68,7 @@ In the Dashboard, you can [configure the comment system](./backend/config.md) to
 
 ## Binary
 
-1. Download the program package from [GitHub Release](https://github.com/ArtalkJS/Artalk/releases)
+1. Download the program package from [GitHub Release](https://github.com/qingyu-org/Comments/releases)
 2. Extract it with `tar -zxvf artalk_version_system_architecture.tar.gz`
 3. Run `./artalk server`
 4. Configure and initialize the client on your webpage:
@@ -81,7 +81,7 @@ Advanced operations:
 
 - [Daemon Process (Systemd, Supervisor)](./backend/daemon.md)
 - [Reverse Proxy (Caddy, Nginx, Apache)](./backend/reverse-proxy.md)
-- [Self-compile (Build from the latest code)](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md)
+- [Self-compile (Build from the latest code)](https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md)
 
 ## Go Install
 
@@ -323,4 +323,4 @@ ArtalkLite is a lightweight version of the Artalk client. See: [ArtalkLite](./fr
 
 ## Development Environment
 
-Please refer to: [Developer Guide](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md).
+Please refer to: [Developer Guide](https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md).

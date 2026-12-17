@@ -2,14 +2,14 @@
 
 This guide helps developers understand how to contribute code, documentation, tests, and feedback to the Artalk project. We welcome all forms of contributions, whether it's large feature development, small fixes, documentation improvements, or testing. We believe that every contribution is an important part of moving the project forward.
 
-This guide is available in multiple languages: [English](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md) • [简体中文](https://artalk.js.org/develop/contributing.html)
+This guide is available in multiple languages: [English](https://github.com/qingyu-org/Comments/blob/master/CONTRIBUTING.md) • [简体中文](https://github.com/qingyu-org/Comments/blob/master/docs/docs/zh/develop/contributing.md)
 
 ## Setup
 
 Clone the repository:
 
 ```sh
-git clone https://github.com/ArtalkJS/Artalk.git
+git clone https://github.com/qingyu-org/Comments.git
 ```
 
 It's recommended to fork the repository first, and then clone the forked repository.
@@ -17,7 +17,7 @@ It's recommended to fork the repository first, and then clone the forked reposit
 Navigate to the directory:
 
 ```sh
-cd Artalk
+cd Comments
 ```
 
 ## Development Environment
@@ -67,7 +67,7 @@ More exploration:
   You can explore the process and commands in the `Makefile`.
 
 - **Automated CI on GitHub**:
-  The automated CI pipeline on GitHub, located in the `.github/workflows` directory, builds the frontend, backend, and Docker images. It publishes Docker images to Docker Hub, handles npm package publishing, and creates GitHub Releases. And also testing the frontend and backend.
+  The automated CI pipeline on GitHub, located in the `.github/workflows` directory, tests the frontend and backend, builds and publishes Docker images to GitHub Container Registry, and creates GitHub Releases.
 
 ### Fedora RPM releases
 
@@ -360,4 +360,4 @@ Thank you for your patience in reading this and for your interest and support in
 
 By collaborating, we can create a more robust and versatile platform that benefits the entire community. Your unique insights and expertise are invaluable, and together, we can achieve remarkable advancements. Whether you are a seasoned developer or just starting, there is always a place for your contributions in our project.
 
-If you have any questions or need assistance, please feel free to ask in the issue section on our GitHub page: https://github.com/ArtalkJS/Artalk/issues. Thank you once again for your support, and we look forward to working with you.
+If you have any questions or need assistance, please feel free to ask in the issue section on our GitHub page: https://github.com/qingyu-org/Comments/issues. Thank you once again for your support, and we look forward to working with you.
