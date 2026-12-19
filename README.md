@@ -54,7 +54,7 @@ docker run -d \
 Container images are published to GitHub Container Registry:
 
 - `ghcr.io/qingyu-org/comments:latest`
-- `ghcr.io/qingyu-org/comments:<version>` (for example `v2.12.3`)
+- `ghcr.io/qingyu-org/comments:<version>` (for example `v2.12.4`)
 
 If `ghcr.io` is slow or unavailable in mainland China, try the mirror:
 

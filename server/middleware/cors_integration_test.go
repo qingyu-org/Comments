@@ -12,8 +12,25 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestTrustedOriginCors(t *testing.T) {
+func TestEmptyTrustedDomainsSkipOriginCheck(t *testing.T) {
 	app, err := test.NewTestApp()
+	require.NoError(t, err)
+	defer app.Cleanup()
+	for _, domains := range [][]string{nil, {}, {"", "  "}} {
+		app.Conf().TrustedDomains = domains
+		require.True(t, middleware.CheckOriginTrusted(app.App, "https://any.example"))
+		require.True(t, middleware.CheckOriginTrusted(app.App, "https://other.example:8443"))
+		trusted, origin, err := middleware.CheckURLTrusted(app.App, "https://any.example/post")
+		require.NoError(t, err)
+		require.True(t, trusted)
+		require.Equal(t, "https://any.example", origin)
+	}
+
+	app.Conf().TrustedDomains = []string{"https://trusted.example"}
+	require.False(t, middleware.CheckOriginTrusted(app.App, "https://any.example"))
+}
+
+func TestTrustedOriginCors(t *testing.T) {	app, err := test.NewTestApp()
 	require.NoError(t, err)
 	defer app.Cleanup()
 	app.Conf().TrustedDomains = []string{" https://exact.example.com/blog ", "https://*.example.com:8443", "*"}

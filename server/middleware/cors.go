@@ -11,11 +11,24 @@ import (
 )
 
 func CheckOriginTrusted(app *core.App, origin string) bool {
+	// Leaving the list empty disables browser-origin validation.
+	if !hasTrustedDomainConfig(app.Conf().TrustedDomains) {
+		return true
+	}
 	for _, rawURL := range app.Dao().TrustedURLs(app.Conf().TrustedDomains) {
 		if allowed, err := utils.URLOrigin(rawURL); err == nil && allowed == origin {
 			return true
 		}
 		if matchWildcardOrigin(rawURL, origin) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasTrustedDomainConfig(domains []string) bool {
+	for _, domain := range domains {
+		if strings.TrimSpace(domain) != "" {
 			return true
 		}
 	}

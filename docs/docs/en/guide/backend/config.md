@@ -137,6 +137,8 @@ server:
 
 Only the domains in the list are allowed to access the backend API, restricting cross-domain requests from external domains.
 
+When `trusted_domains` is empty (or contains only blank entries), origin validation is disabled and any origin is allowed. Once entries are configured, only those domains (plus site URLs) are allowed.
+
 ::: tip
 
 You need to add the URL address of the "frontend page" to the trusted domains list.
