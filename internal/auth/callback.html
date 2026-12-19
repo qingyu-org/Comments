@@ -18,18 +18,20 @@
       function checkAndCallback() {
         if (!callbackOrigin) return
 
+        // The sidebar iframe is served by this same origin. Same-origin
+        // postMessage is safe without consulting the site trust list.
+        if (callbackOrigin === window.location.origin) {
+          deliver()
+          return
+        }
+
         fetch('../../conf/domain?url=' + encodeURIComponent(callbackOrigin))
           .then(function (res) {
             return res.json()
           })
           .then(function (data) {
             if (data.is_trusted === true) {
-              // callback token to parent window
-              window.opener.postMessage(
-                { type: 'ATK_AUTH_CALLBACK', payload: '{{.token}}' },
-                callbackOrigin,
-              )
-              window.close()
+              deliver()
             } else {
               console.error('Untrusted callback origin:', callbackOrigin)
               document.body.innerHTML = '<h1 style="color:red">⚠️ Untrusted callback origin</h1>'
@@ -39,6 +41,17 @@
             console.error('Request failed:', err)
             document.body.innerHTML = '<h1>Request failed</h1>'
           })
+      }
+
+      function deliver() {
+        // callback token to parent window
+        if (window.opener) {
+          window.opener.postMessage(
+            { type: 'ATK_AUTH_CALLBACK', payload: '{{.token}}' },
+            callbackOrigin,
+          )
+        }
+        window.close()
       }
     </script>
     <style>

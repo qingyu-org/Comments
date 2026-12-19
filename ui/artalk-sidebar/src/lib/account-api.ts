@@ -1,4 +1,5 @@
 import { getArtalk } from './artalk'
+import { normalizeServerRoot, resolveServerPathFrom } from './server-path'
 import { session } from './session'
 
 export interface AccountProfile {
@@ -62,8 +63,7 @@ export interface PasswordUpdateInput {
 }
 
 function serverRoot() {
-  const server = (getArtalk().ctx.conf.server || '.').replace(/\/+$/, '')
-  return server || '.'
+  return normalizeServerRoot(getArtalk().ctx.conf.server)
 }
 
 function apiURL(path: string) {
@@ -78,10 +78,7 @@ function apiURL(path: string) {
  * against the Artalk server that this sidebar is connected to.
  */
 export function resolveServerPath(path: string) {
-  return new URL(
-    `${serverRoot()}/api/v2${path.startsWith('/') ? '' : '/'}${path}`,
-    window.location.href,
-  ).toString()
+  return resolveServerPathFrom(path, getArtalk().ctx.conf.server, window.location.href)
 }
 
 /** An API failure that keeps the HTTP status for callers that branch on it. */
@@ -159,10 +156,11 @@ export const accountApi = {
    */
   async isOriginTrusted() {
     try {
-      const resp = await fetch(
-        apiURL(`conf/domain?url=${encodeURIComponent(window.location.origin)}`),
-        { credentials: 'same-origin' },
-      )
+      const endpoint = apiURL(`conf/domain?url=${encodeURIComponent(window.location.origin)}`)
+      // The console iframe and OAuth callback share the server origin, and
+      // the callback accepts same-origin without checking the domain list.
+      if (new URL(endpoint).origin === window.location.origin) return true
+      const resp = await fetch(endpoint, { credentials: 'same-origin' })
       if (!resp.ok) return false
       const json = (await resp.json()) as { is_trusted?: boolean }
       return json.is_trusted === true
