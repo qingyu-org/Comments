@@ -33,7 +33,7 @@ export function TransferPage() {
         return
       }
       if (typeof data !== 'object' || Array.isArray(data) || data === null) {
-        toast.danger(t('payloadInvalid', { error: 'object expected' }))
+        toast.danger(t('payloadInvalid', { error: t('payloadObjectExpected') }))
         return
       }
     }

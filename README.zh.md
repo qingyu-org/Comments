@@ -60,7 +60,7 @@ docker run -d \
 容器镜像发布在 GitHub Container Registry：
 
 - `ghcr.io/qingyu-org/comments:latest`
-- `ghcr.io/qingyu-org/comments:<版本号>`（例如 `v2.12.4`）
+- `ghcr.io/qingyu-org/comments:<版本号>`（例如 `v2.12.5`）
 
 国内访问 `ghcr.io` 较慢时，可以尝试镜像站：
 

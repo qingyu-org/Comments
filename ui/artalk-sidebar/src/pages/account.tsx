@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Link2, Link2Off, ShieldCheck, UserRound } from 'lucide-react'
 import { Section, Row } from '@/components/security/Section'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { VerifyCodeButton } from '@/components/VerifyCodeButton'
 import { useConfirm } from '@/components/ui/confirm'
 import { getArtalk } from '@/lib/artalk'
@@ -33,6 +34,7 @@ export function AccountPage() {
 
   const [loading, setLoading] = useState(hasAccount)
   const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -122,7 +124,7 @@ export function AccountPage() {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasAccount])
+  }, [hasAccount, reloadKey])
 
   const logout = async () => {
     const ok = await confirm({
@@ -253,9 +255,7 @@ export function AccountPage() {
           </Button>
         </Section>
       ) : loadError ? (
-        <Section title={t('account')}>
-          <p className="text-[12.5px] text-danger">{loadError}</p>
-        </Section>
+        <QueryError description={loadError} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : (
         <div className="space-y-3 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:items-start md:gap-3 md:space-y-0">
           <div className="space-y-3">

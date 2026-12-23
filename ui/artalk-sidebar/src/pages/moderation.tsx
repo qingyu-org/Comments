@@ -5,6 +5,7 @@ import { Check, RefreshCw, ShieldCheck, Trash2, TriangleAlert, X } from 'lucide-
 import { useEffect, useState } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pager } from '@/components/ui/Pager'
+import { QueryError } from '@/components/ui/QueryError'
 import { Segmented } from '@/components/ui/Segmented'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useConfirm } from '@/components/ui/confirm'
@@ -77,7 +78,7 @@ export function ModerationPage({ initialStatus }: { initialStatus?: ModerationTa
   }, [initialStatus])
 
   const queryKey = ['moderation', site, tab, page, pageSize]
-  const { data, isPending, isFetching, refetch } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey,
     queryFn: () =>
       api<ModerationResponse>('/moderation/logs', {
@@ -202,7 +203,13 @@ export function ModerationPage({ initialStatus }: { initialStatus?: ModerationTa
         {t('moderationSummary', { total, count: logs.length })}
       </p>
 
-      {isPending ? (
+      {isError ? (
+        <QueryError
+          description={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <Skeleton key={index} className="h-24 rounded-xl" />

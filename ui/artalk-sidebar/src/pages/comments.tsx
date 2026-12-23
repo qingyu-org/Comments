@@ -1,7 +1,6 @@
-import { Input } from '@heroui/react'
-import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Pager } from '@/components/ui/Pager'
+import { SearchField } from '@/components/ui/SearchField'
 import { Segmented } from '@/components/ui/Segmented'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { t, type MessageKey } from '@/lib/i18n'
@@ -28,6 +27,22 @@ const USER_TABS: TabDef[] = [
   { id: 'mine', label: 'mine' },
   { id: 'pending', label: 'pending' },
 ]
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
+
+/** The widget renders `noComment` as HTML, so the copy is escaped first. */
+const emptyHtml = (searching: boolean) => {
+  const text = t(searching ? 'searchEmpty' : 'noContent').replace(
+    /[&<>"]/g,
+    (ch) => HTML_ESCAPE_MAP[ch],
+  )
+  return `<div class="py-8 text-center text-[13px] text-muted">${text}</div>`
+}
 
 /**
  * The comment list is the only page that renders the public Artalk widget: the
@@ -65,6 +80,7 @@ export function CommentsPage() {
   const appliedSearch = useRef('')
   useEffect(() => {
     filter.current = { site, tab, search, manage }
+    getArtalk().ctx.updateConf({ noComment: emptyHtml(!!search) })
     if (appliedSearch.current === search) return
     appliedSearch.current = search
     if (!listRef.current?.hasChildNodes()) return
@@ -104,7 +120,7 @@ export function CommentsPage() {
 
     ctx.updateConf({
       pagination: { pageSize: pageSizeRef.current },
-      noComment: `<div class="py-8 text-center text-[13px] text-muted">${t('noContent')}</div>`,
+      noComment: emptyHtml(false),
       listFetchParamsModifier: (params: any) => {
         const current = filter.current
         params.site_name = current.site
@@ -208,24 +224,22 @@ export function CommentsPage() {
       />
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
-        <div className="relative md:flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <Input
-            value={searchText}
-            onChange={(event) => {
-              // Keep the field responsive: only the list reload is debounced.
-              setSearchText(event.target.value)
-              runSearch(event.target.value)
-            }}
-            placeholder={t('searchHint')}
-            aria-label={t('searchHint')}
-            fullWidth
-            className="bg-surface pl-9"
-          />
-        </div>
+        <SearchField
+          className="md:flex-1"
+          value={searchText}
+          busy={fetching}
+          placeholder={t('searchHint')}
+          onChange={(value) => {
+            // Keep the field responsive: only the list reload is debounced.
+            setSearchText(value)
+            runSearch(value)
+          }}
+          onClear={() => {
+            runSearch.cancel()
+            setSearchText('')
+            setSearch('')
+          }}
+        />
 
         <Segmented
           items={tabs.map((item) => ({ id: item.id, label: t(item.label) }))}

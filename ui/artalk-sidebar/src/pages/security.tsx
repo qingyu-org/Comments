@@ -8,6 +8,7 @@ import { AttackReport } from '@/components/security/AttackReport'
 import { EventLog } from '@/components/security/EventLog'
 import { SelectField } from '@/components/ui/SelectField'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { SectionNav } from '@/components/ui/SectionNav'
 import { errorMessage } from '@/lib/api'
 import { t, type MessageKey } from '@/lib/i18n'
@@ -127,12 +128,11 @@ export function SecurityPage() {
           {t('refreshing')}
         </div>
       ) : configQuery.isError ? (
-        <Section title={t('security')}>
-          <p className="text-[12.5px] text-danger">{errorMessage(configQuery.error)}</p>
-          <Button size="sm" variant="secondary" onPress={() => void configQuery.refetch()}>
-            {t('refresh')}
-          </Button>
-        </Section>
+        <QueryError
+          description={errorMessage(configQuery.error)}
+          onRetry={() => void configQuery.refetch()}
+          retrying={configQuery.isFetching}
+        />
       ) : draft && runtime ? (
         <>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">

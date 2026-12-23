@@ -106,6 +106,10 @@ export function LoginPage() {
   const [socialBusy, setSocialBusy] = useState('')
 
   useEffect(() => {
+    document.title = `${mode === 'login' ? t('signIn') : t(MODE_TITLE[mode])} · ${brandName}`
+  }, [brandName, mode])
+
+  useEffect(() => {
     getArtalk()
       .ctx.getApi()
       .version.getVersion()

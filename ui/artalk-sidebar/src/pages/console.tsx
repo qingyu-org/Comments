@@ -4,6 +4,7 @@ import { AlertTriangle, Save } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CaptchaSettings } from '@/components/CaptchaSettings'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { api, errorMessage } from '@/lib/api'
 import {
   consoleInitial,
@@ -115,19 +116,14 @@ export function ConsolePage() {
     return (
       <div className="space-y-4 md:space-y-5">
         <PageHeader title={t('navConsole')} description={t('consoleDesc')} />
-        <p className="text-[12.5px] text-danger">
-          {errorMessage(consoleQuery.error ?? captchaQuery.error)}
-        </p>
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={() => {
+        <QueryError
+          description={errorMessage(consoleQuery.error ?? captchaQuery.error)}
+          retrying={consoleQuery.isFetching || captchaQuery.isFetching}
+          onRetry={() => {
             void consoleQuery.refetch()
             void captchaQuery.refetch()
           }}
-        >
-          {t('refresh')}
-        </Button>
+        />
       </div>
     )
   }

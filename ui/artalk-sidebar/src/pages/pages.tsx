@@ -1,9 +1,11 @@
-import { Button, Input, Skeleton, Spinner, toast } from '@heroui/react'
+import { Button, Skeleton, Spinner, toast } from '@heroui/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, FileText, Flame, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { ExternalLink, FileText, Flame, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pager } from '@/components/ui/Pager'
+import { QueryError } from '@/components/ui/QueryError'
+import { SearchField } from '@/components/ui/SearchField'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageEditorDialog } from '@/components/PageEditorDialog'
 import { errorMessage, type PageData } from '@/lib/api'
@@ -23,6 +25,7 @@ export function PagesPage() {
   const { site } = useSession()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
+  const [searchText, setSearchText] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = usePageSize('pages', 20)
   const changePageSize = (next: number) => {
@@ -37,7 +40,7 @@ export function PagesPage() {
   const timer = useRef<number | undefined>(undefined)
   const cancelled = useRef(false)
 
-  const { data, isPending, isFetching } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['pages', site, page, pageSize, search],
     queryFn: async ({ signal }) => {
       const res = await getArtalk()
@@ -114,29 +117,34 @@ export function PagesPage() {
     }
   }
 
-  const runSearch = debounce((value: string) => {
-    setSearch(value)
+  const runSearch = useRef(
+    debounce((value: string) => {
+      setSearch(value)
+      setPage(1)
+    }, 350),
+  ).current
+  const clearSearch = () => {
+    runSearch.cancel()
+    setSearchText('')
+    setSearch('')
     setPage(1)
-  }, 350)
+  }
 
   return (
     <div className="space-y-4 md:space-y-5">
       <PageHeader title={t('navPages')} description={t('pageManageDesc')} />
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <div className="relative md:flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <Input
-            placeholder={t('search')}
-            aria-label={t('search')}
-            fullWidth
-            className="bg-surface pl-9"
-            onChange={(event) => runSearch(event.target.value)}
-          />
-        </div>
+        <SearchField
+          className="md:flex-1"
+          value={searchText}
+          placeholder={t('search')}
+          onChange={(value) => {
+            setSearchText(value)
+            runSearch(value)
+          }}
+          onClear={clearSearch}
+        />
 
         <div className="flex items-center gap-1.5">
           <Button
@@ -172,7 +180,13 @@ export function PagesPage() {
         </div>
       </div>
 
-      {isPending ? (
+      {isError ? (
+        <QueryError
+          description={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, index) => (
             <Skeleton key={index} className="h-14 rounded-xl" />
@@ -181,19 +195,23 @@ export function PagesPage() {
       ) : pages.length ? (
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
           {pages.map((item, index) => (
-            <button
+            <div
               key={item.id}
-              type="button"
-              onClick={() => setEditing(item)}
-              className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-surface-secondary/60 ${
+              className={`flex w-full items-center gap-2.5 px-3 transition-colors hover:bg-surface-secondary/60 ${
                 index ? 'border-t border-border' : ''
               }`}
             >
-              <FileText className="size-4 shrink-0 text-muted" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium">{item.title || item.key}</p>
-                <p className="truncate text-[11px] text-muted">{item.url || item.key}</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => setEditing(item)}
+                className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left outline-none focus-visible:rounded-md"
+              >
+                <FileText className="size-4 shrink-0 text-muted" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium">{item.title || item.key}</p>
+                  <p className="truncate text-[11px] text-muted">{item.url || item.key}</p>
+                </div>
+              </button>
               <div className="shrink-0 text-right text-[11px] tabular-nums text-muted">
                 <p>
                   {formatNumber(item.comment_count)}
@@ -206,7 +224,6 @@ export function PagesPage() {
                   href={item.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  onClick={(event) => event.stopPropagation()}
                   className="shrink-0 p-1 text-muted hover:text-accent"
                   aria-label={t('page')}
                   title={t('page')}
@@ -214,9 +231,20 @@ export function PagesPage() {
                   <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               ) : null}
-            </button>
+            </div>
           ))}
         </div>
+      ) : search ? (
+        <EmptyState
+          icon={FileText}
+          title={t('noMatchingPages')}
+          description={t('noMatchingDesc')}
+          action={
+            <Button size="sm" variant="secondary" onPress={clearSearch}>
+              {t('clearSearch')}
+            </Button>
+          }
+        />
       ) : (
         <EmptyState icon={FileText} title={t('noPages')} />
       )}

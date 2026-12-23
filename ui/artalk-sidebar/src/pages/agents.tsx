@@ -17,6 +17,7 @@ import { Bot, ChevronDown, FlaskConical, Pencil, Plus, ScrollText, Trash2 } from
 import { useMemo, useState, type ReactNode } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { SelectField } from '@/components/ui/SelectField'
 import { useConfirm } from '@/components/ui/confirm'
 import {
@@ -29,12 +30,18 @@ import {
   type AIAgentSave,
 } from '@/lib/ai-agents'
 import { errorMessage } from '@/lib/api'
-import { t } from '@/lib/i18n'
+import { getLocale, t } from '@/lib/i18n'
 import { hoverTitle } from '@/lib/hover-title'
 
 const TRIGGER_MODES: AgentTriggerMode[] = ['mention', 'auto', 'reply']
 const CONTEXT_MODES: AgentContextMode[] = ['thread', 'page', 'both', 'none']
-const API_TYPES = ['', 'responses', 'chat_completions', 'anthropic_messages', 'deepseek_json_output']
+const API_TYPES = [
+  '',
+  'responses',
+  'chat_completions',
+  'anthropic_messages',
+  'deepseek_json_output',
+]
 
 const parseLines = (value: string) =>
   value
@@ -142,7 +149,13 @@ export function AgentsPage() {
         </div>
       ) : null}
 
-      {listQuery.isPending ? (
+      {listQuery.isError ? (
+        <QueryError
+          description={errorMessage(listQuery.error)}
+          onRetry={() => void listQuery.refetch()}
+          retrying={listQuery.isFetching}
+        />
+      ) : listQuery.isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, index) => (
             <Skeleton key={index} className="h-24 rounded-xl" />
@@ -175,8 +188,8 @@ export function AgentsPage() {
                     {scopeSummary(agent)}
                   </p>
                   <p className="mt-0.5 break-all text-[11px] text-muted">
-                    {agent.email} · {agent.model || t('agentModel')} ·{' '}
-                    {t('agentMaxContext')}: {agent.max_context_messages} · {contextLabel(agent.context_mode)}
+                    {agent.email} · {agent.model || t('agentModel')} · {t('agentMaxContext')}:{' '}
+                    {agent.max_context_messages} · {contextLabel(agent.context_mode)}
                   </p>
                   {agent.out_of_scope_reply ? (
                     <p className="mt-1 line-clamp-2 text-[11px] text-muted/80">
@@ -186,11 +199,7 @@ export function AgentsPage() {
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-end gap-0.5 border-t border-border/60 pt-2">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => setEditor({ open: true, agent })}
-                >
+                <Button size="sm" variant="ghost" onPress={() => setEditor({ open: true, agent })}>
                   <Pencil className="size-3.5" aria-hidden />
                   {t('edit')}
                 </Button>
@@ -228,7 +237,13 @@ export function AgentsPage() {
         />
       )}
 
-      <AgentLogs logs={logs} loading={logsQuery.isPending} />
+      <AgentLogs
+        logs={logs}
+        loading={logsQuery.isPending}
+        error={logsQuery.isError ? errorMessage(logsQuery.error) : ''}
+        retrying={logsQuery.isFetching}
+        onRetry={() => void logsQuery.refetch()}
+      />
 
       <AgentEditorDialog
         isOpen={editor.open}
@@ -240,14 +255,28 @@ export function AgentsPage() {
   )
 }
 
-function AgentLogs({ logs, loading }: { logs: AIAgentLog[]; loading: boolean }) {
+function AgentLogs({
+  logs,
+  loading,
+  error,
+  retrying,
+  onRetry,
+}: {
+  logs: AIAgentLog[]
+  loading: boolean
+  error?: string
+  retrying?: boolean
+  onRetry?: () => void
+}) {
   return (
     <section className="space-y-2">
       <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
         <ScrollText className="size-3.5" aria-hidden />
         {t('agentLogs')}
       </div>
-      {loading ? (
+      {error ? (
+        <QueryError compact description={error} retrying={retrying} onRetry={onRetry} />
+      ) : loading ? (
         <Skeleton className="h-16 rounded-xl" />
       ) : logs.length ? (
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -268,7 +297,7 @@ function AgentLogs({ logs, loading }: { logs: AIAgentLog[]; loading: boolean }) 
                 </p>
               </div>
               <span className="shrink-0 text-[10.5px] tabular-nums text-muted">
-                {log.created_at ? new Date(log.created_at).toLocaleString() : ''}
+                {log.created_at ? new Date(log.created_at).toLocaleString(getLocale()) : ''}
               </span>
             </div>
           ))}
@@ -406,8 +435,18 @@ function AgentFormView({
   const scope = useMemo(
     () =>
       t('agentScopeSummary', {
-        sites: form.sitesText.trim() ? form.sitesText.split(/[\n,;]/).filter(Boolean).join(', ') : t('agentScopeAllSites'),
-        paths: form.pathsText.trim() ? form.pathsText.split(/[\n,;]/).filter(Boolean).join(', ') : t('agentScopeAllPaths'),
+        sites: form.sitesText.trim()
+          ? form.sitesText
+              .split(/[\n,;]/)
+              .filter(Boolean)
+              .join(', ')
+          : t('agentScopeAllSites'),
+        paths: form.pathsText.trim()
+          ? form.pathsText
+              .split(/[\n,;]/)
+              .filter(Boolean)
+              .join(', ')
+          : t('agentScopeAllPaths'),
       }),
     [form.sitesText, form.pathsText],
   )
@@ -467,7 +506,9 @@ function AgentFormView({
     setTesting(true)
     setPreview(null)
     try {
-      setPreview(await aiAgentApi.test(agent.id, { url: testURL.trim(), site_name: testSite.trim() }))
+      setPreview(
+        await aiAgentApi.test(agent.id, { url: testURL.trim(), site_name: testSite.trim() }),
+      )
     } catch (error) {
       toast.danger(errorMessage(error))
     } finally {
@@ -492,7 +533,9 @@ function AgentFormView({
           {form.outOfScopeReply.trim() ? t('agentOutOfScopeReply') : t('agentOutOfScopeSilent')}
         </p>
         {form.triggerMode === 'auto' && (!form.sitesText.trim() || !form.pathsText.trim()) ? (
-          <p className="mt-1 text-[11px] font-medium text-warning">{t('agentAutoAllScopeWarning')}</p>
+          <p className="mt-1 text-[11px] font-medium text-warning">
+            {t('agentAutoAllScopeWarning')}
+          </p>
         ) : null}
       </div>
 
@@ -504,7 +547,11 @@ function AgentFormView({
           </TextField>
           <TextField className="col-span-2">
             <Label className="text-[12px] text-muted">{t('agentEmail')}</Label>
-            <Input type="email" value={form.email} onChange={(event) => set('email', event.target.value)} />
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(event) => set('email', event.target.value)}
+            />
           </TextField>
           <TextField className="col-span-2">
             <Label className="text-[12px] text-muted">{t('agentLink')}</Label>
@@ -512,7 +559,11 @@ function AgentFormView({
           </TextField>
           <div className="col-span-2 flex items-center justify-between rounded-lg bg-surface-secondary/50 px-2.5 py-2">
             <span className="text-[12px] text-muted">{t('agentEnabled')}</span>
-            <Switch isSelected={form.enabled} aria-label={t('agentEnabled')} onChange={(value) => set('enabled', value)}>
+            <Switch
+              isSelected={form.enabled}
+              aria-label={t('agentEnabled')}
+              onChange={(value) => set('enabled', value)}
+            >
               <Switch.Content>
                 <Switch.Control>
                   <Switch.Thumb />
@@ -549,7 +600,10 @@ function AgentFormView({
             options={TRIGGER_MODES.map((mode) => ({ value: mode, label: triggerLabel(mode) }))}
           />
         </Field>
-        <Field label={t('agentWakeWords')} hint={t('agentWakeWordsHint').replace('{name}', form.name || 'name')}>
+        <Field
+          label={t('agentWakeWords')}
+          hint={t('agentWakeWordsHint').replace('{name}', form.name || 'name')}
+        >
           <TextArea
             value={form.wakeText}
             rows={2}
@@ -616,138 +670,144 @@ function AgentFormView({
           </Field>
         </Section>
 
-      <Section title={t('agentContext')} flat>
-        <Field label={t('agentContextMode')}>
-          <SelectField
-            value={form.contextMode}
-            onChange={(value) => set('contextMode', value as AgentContextMode)}
-            options={CONTEXT_MODES.map((mode) => ({ value: mode, label: contextLabel(mode) }))}
-          />
-        </Field>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label={t('agentMaxContext')}>
-            <Input
-              type="number"
-              value={String(form.maxContextMessages)}
-              onChange={(event) => set('maxContextMessages', Number(event.target.value))}
+        <Section title={t('agentContext')} flat>
+          <Field label={t('agentContextMode')}>
+            <SelectField
+              value={form.contextMode}
+              onChange={(value) => set('contextMode', value as AgentContextMode)}
+              options={CONTEXT_MODES.map((mode) => ({ value: mode, label: contextLabel(mode) }))}
             />
           </Field>
-          <Field label={t('agentMaxRounds')} hint={t('agentMaxRoundsHint')}>
-            <Input
-              type="number"
-              value={String(form.maxRounds)}
-              onChange={(event) => set('maxRounds', Number(event.target.value))}
-            />
-          </Field>
-        </div>
-        <Field label={t('agentMaxReplyChars')}>
-          <Input
-            type="number"
-            value={String(form.maxReplyChars)}
-            onChange={(event) => set('maxReplyChars', Number(event.target.value))}
-          />
-        </Field>
-        <Switch isSelected={form.draft} onChange={(value) => set('draft', value)}>
-          <Switch.Content>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            {t('agentDraft')}
-          </Switch.Content>
-        </Switch>
-        <p className="text-[11px] text-muted">{t('agentDraftHint')}</p>
-      </Section>
-
-      <Section title={t('agentModel')} flat>
-        <Field label={t('agentAPIType')}>
-          <SelectField
-            value={form.apiType}
-            onChange={(value) => set('apiType', value)}
-            options={API_TYPES.map((value) => ({ value, label: value || t('agentAPITypeDefault') }))}
-          />
-        </Field>
-        <Field label={t('agentBaseURL')}>
-          <Input
-            value={form.baseURL}
-            placeholder="https://api.openai.com/v1"
-            onChange={(event) => set('baseURL', event.target.value)}
-          />
-        </Field>
-        <Field label={t('agentAPIKey')} hint={agent?.api_key_set ? t('agentAPIKeyHint') : undefined}>
-          <Input
-            type="password"
-            value={form.apiKey}
-            placeholder={agent?.api_key_set ? '••••••••' : ''}
-            autoComplete="new-password"
-            onChange={(event) => set('apiKey', event.target.value)}
-          />
-        </Field>
-        {agent?.api_key_set ? (
-          <label className="flex items-center gap-2 text-[12px] text-muted">
-            <input
-              type="checkbox"
-              checked={form.clearAPIKey}
-              onChange={(event) => set('clearAPIKey', event.target.checked)}
-            />
-            {t('agentClearAPIKey')}
-          </label>
-        ) : null}
-        <Field label={t('agentModelName')}>
-          <Input
-            value={form.model}
-            placeholder="gpt-4.1-mini"
-            onChange={(event) => set('model', event.target.value)}
-          />
-        </Field>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label={t('agentMaxTokens')}>
-            <Input
-              type="number"
-              value={String(form.maxTokens)}
-              onChange={(event) => set('maxTokens', Number(event.target.value))}
-            />
-          </Field>
-          <div className="flex items-end pb-2">
-            <Switch
-              isSelected={form.disableThinking}
-              onChange={(value) => set('disableThinking', value)}
-            >
-              <Switch.Content>
-                <Switch.Control>
-                  <Switch.Thumb />
-                </Switch.Control>
-                {t('agentDisableThinking')}
-              </Switch.Content>
-            </Switch>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={t('agentMaxContext')}>
+              <Input
+                type="number"
+                value={String(form.maxContextMessages)}
+                onChange={(event) => set('maxContextMessages', Number(event.target.value))}
+              />
+            </Field>
+            <Field label={t('agentMaxRounds')} hint={t('agentMaxRoundsHint')}>
+              <Input
+                type="number"
+                value={String(form.maxRounds)}
+                onChange={(event) => set('maxRounds', Number(event.target.value))}
+              />
+            </Field>
           </div>
-        </div>
-      </Section>
+          <Field label={t('agentMaxReplyChars')}>
+            <Input
+              type="number"
+              value={String(form.maxReplyChars)}
+              onChange={(event) => set('maxReplyChars', Number(event.target.value))}
+            />
+          </Field>
+          <Switch isSelected={form.draft} onChange={(value) => set('draft', value)}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              {t('agentDraft')}
+            </Switch.Content>
+          </Switch>
+          <p className="text-[11px] text-muted">{t('agentDraftHint')}</p>
+        </Section>
 
-      <Section title={t('agentLimits')} flat>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label={t('agentDailyLimit')}>
-            <Input
-              type="number"
-              value={String(form.dailyLimit)}
-              onChange={(event) => set('dailyLimit', Number(event.target.value))}
+        <Section title={t('agentModel')} flat>
+          <Field label={t('agentAPIType')}>
+            <SelectField
+              value={form.apiType}
+              onChange={(value) => set('apiType', value)}
+              options={API_TYPES.map((value) => ({
+                value,
+                label: value || t('agentAPITypeDefault'),
+              }))}
             />
           </Field>
-          <Field label={t('agentUserHourlyLimit')}>
+          <Field label={t('agentBaseURL')}>
             <Input
-              type="number"
-              value={String(form.userHourlyLimit)}
-              onChange={(event) => set('userHourlyLimit', Number(event.target.value))}
+              value={form.baseURL}
+              placeholder="https://api.openai.com/v1"
+              onChange={(event) => set('baseURL', event.target.value)}
             />
           </Field>
-        </div>
-        <Field label={t('agentRateLimitMessage')}>
-          <TextArea
-            value={form.rateLimitMessage}
-            rows={2}
-            onChange={(event) => set('rateLimitMessage', event.target.value)}
-          />
-        </Field>
-      </Section>
+          <Field
+            label={t('agentAPIKey')}
+            hint={agent?.api_key_set ? t('agentAPIKeyHint') : undefined}
+          >
+            <Input
+              type="password"
+              value={form.apiKey}
+              placeholder={agent?.api_key_set ? '••••••••' : ''}
+              autoComplete="new-password"
+              onChange={(event) => set('apiKey', event.target.value)}
+            />
+          </Field>
+          {agent?.api_key_set ? (
+            <label className="flex items-center gap-2 text-[12px] text-muted">
+              <input
+                type="checkbox"
+                checked={form.clearAPIKey}
+                onChange={(event) => set('clearAPIKey', event.target.checked)}
+              />
+              {t('agentClearAPIKey')}
+            </label>
+          ) : null}
+          <Field label={t('agentModelName')}>
+            <Input
+              value={form.model}
+              placeholder="gpt-4.1-mini"
+              onChange={(event) => set('model', event.target.value)}
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={t('agentMaxTokens')}>
+              <Input
+                type="number"
+                value={String(form.maxTokens)}
+                onChange={(event) => set('maxTokens', Number(event.target.value))}
+              />
+            </Field>
+            <div className="flex items-end pb-2">
+              <Switch
+                isSelected={form.disableThinking}
+                onChange={(value) => set('disableThinking', value)}
+              >
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                  {t('agentDisableThinking')}
+                </Switch.Content>
+              </Switch>
+            </div>
+          </div>
+        </Section>
+
+        <Section title={t('agentLimits')} flat>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={t('agentDailyLimit')}>
+              <Input
+                type="number"
+                value={String(form.dailyLimit)}
+                onChange={(event) => set('dailyLimit', Number(event.target.value))}
+              />
+            </Field>
+            <Field label={t('agentUserHourlyLimit')}>
+              <Input
+                type="number"
+                value={String(form.userHourlyLimit)}
+                onChange={(event) => set('userHourlyLimit', Number(event.target.value))}
+              />
+            </Field>
+          </div>
+          <Field label={t('agentRateLimitMessage')}>
+            <TextArea
+              value={form.rateLimitMessage}
+              rows={2}
+              onChange={(event) => set('rateLimitMessage', event.target.value)}
+            />
+          </Field>
+        </Section>
       </AdvancedSection>
 
       <Section title={t('agentTest')} description={t('agentTestHint')}>
@@ -771,7 +831,11 @@ function AgentFormView({
                   isDisabled={testing || !testURL.trim()}
                   onPress={() => void runTest()}
                 >
-                  {testing ? <Spinner size="sm" /> : <FlaskConical className="size-3.5" aria-hidden />}
+                  {testing ? (
+                    <Spinner size="sm" />
+                  ) : (
+                    <FlaskConical className="size-3.5" aria-hidden />
+                  )}
                   {t('agentTestRun')}
                 </Button>
               </div>
@@ -779,19 +843,16 @@ function AgentFormView({
             {preview ? (
               <div className="space-y-1 rounded-lg bg-surface-secondary/60 p-2.5 text-[11.5px]">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Chip
-                    size="sm"
-                    variant="soft"
-                    color={preview.in_scope ? 'success' : 'warning'}
-                  >
+                  <Chip size="sm" variant="soft" color={preview.in_scope ? 'success' : 'warning'}>
                     {preview.in_scope ? t('agentTestInside') : t('agentTestOutside')}
                   </Chip>
                   <span className="font-mono">{preview.path}</span>
                 </div>
                 <p className="text-muted">{preview.scope_reason}</p>
                 <p className="text-muted">
-                  {t('agentTestSelector')}: <span className="font-mono">{preview.selector || '—'}</span>{' '}
-                  · {preview.text_length}
+                  {t('agentTestSelector')}:{' '}
+                  <span className="font-mono">{preview.selector || '—'}</span> ·{' '}
+                  {preview.text_length}
                 </p>
                 {preview.error ? <p className="text-danger">{preview.error}</p> : null}
                 {preview.text ? (
@@ -835,9 +896,7 @@ function Section({
 }) {
   return (
     <section
-      className={
-        flat ? 'space-y-2' : 'space-y-2 rounded-xl border border-border bg-surface p-3'
-      }
+      className={flat ? 'space-y-2' : 'space-y-2 rounded-xl border border-border bg-surface p-3'}
     >
       <div>
         <h3 className="text-[13px] font-semibold">{title}</h3>

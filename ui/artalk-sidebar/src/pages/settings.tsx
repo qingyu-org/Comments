@@ -3,6 +3,7 @@ import { Save } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import YAML from 'yaml'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { SectionNav } from '@/components/ui/SectionNav'
 import { OptionGroup } from '@/components/settings/OptionTree'
 import { getArtalk } from '@/lib/artalk'
@@ -16,12 +17,15 @@ export function SettingsPage() {
   const [tree, setTree] = useState<Settings | null>(null)
   const [selected, setSelected] = useState('')
   const [saving, setSaving] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   const groups = useMemo(() => (tree ? buildSettingsGroups(tree.getTree()) : []), [tree])
   const active = groups.find((group) => group.id === selected) ?? groups[0]
 
   useEffect(() => {
     let alive = true
+    setLoadError('')
 
     Promise.all([
       getArtalk().ctx.getApi().settings.getSettingsTemplate('zh-CN'),
@@ -37,19 +41,21 @@ export function SettingsPage() {
         const first = buildSettingsGroups(instance.getTree())[0]
         if (first) setSelected(first.id)
       })
-      .catch((error) => toast.danger(errorMessage(error)))
+      .catch((error) => {
+        if (alive) setLoadError(errorMessage(error) || t('opFailed'))
+      })
 
     return () => {
       alive = false
     }
-  }, [])
+  }, [reloadKey])
 
   const save = async () => {
     let yaml: string
     try {
       yaml = settings.get().getCustoms()?.toString() ?? ''
     } catch (error) {
-      toast.danger(`YAML export error: ${String(error)}`)
+      toast.danger(`${t('settingSaveFailed')}: ${errorMessage(error)}`)
       return
     }
     if (!yaml) {
@@ -86,7 +92,9 @@ export function SettingsPage() {
         }
       />
 
-      {!tree ? (
+      {loadError ? (
+        <QueryError description={loadError} onRetry={() => setReloadKey((key) => key + 1)} />
+      ) : !tree ? (
         <div className="flex items-center justify-center gap-2 py-16 text-[12.5px] text-muted">
           <Spinner size="sm" />
           {t('refreshing')}

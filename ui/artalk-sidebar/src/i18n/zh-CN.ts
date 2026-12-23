@@ -11,6 +11,14 @@ export const zhCN: LocaleMessages = {
   msgCenter: '通知中心',
   noContent: '无内容',
   searchHint: '搜索关键字...',
+  clearSearch: '清除搜索',
+  searchEmpty: '没有找到匹配的评论。',
+  noMatchingUsers: '没有找到匹配的用户',
+  noMatchingPages: '没有找到匹配的页面',
+  noMatchingDesc: '换个关键词试试，或清除当前搜索。',
+  loadFailed: '数据加载失败',
+  loadFailedDesc: '请检查网络连接后重试。',
+  retry: '重试',
   allSites: '所有站点',
   siteManage: '站点管理',
   comment: '评论',
@@ -274,6 +282,7 @@ export const zhCN: LocaleMessages = {
   importDesc: '从 Artrans 文件恢复',
   exportDesc: '将全部评论导出为 Artrans 文件',
   payloadInvalid: '数据格式有误：{error}',
+  payloadObjectExpected: '应为 JSON 对象',
   fileFormatHint: '请选择要上传的文件',
   reset: '重置',
   hide: '隐藏',
@@ -359,7 +368,8 @@ export const zhCN: LocaleMessages = {
   customResetConfirmDesc: '控制台将恢复内置外观。',
 
   navAgents: '智能体',
-  agentManageDesc: '创建多个评论智能体，按路径划分生效范围，并分别设置提示词、正文选择器和上下文条数。',
+  agentManageDesc:
+    '创建多个评论智能体，按路径划分生效范围，并分别设置提示词、正文选择器和上下文条数。',
   agentMasterOff: '智能体总开关未开启，请先到「设置 > 内容与审核 > AI 评论智能体」启用。',
   agentNotReady: '还没有配置共用模型。请在设置中填写模型和 API 地址，或在每个智能体里单独配置。',
   agentGoSettings: '打开设置',
@@ -392,7 +402,8 @@ export const zhCN: LocaleMessages = {
   agentBasic: '身份',
   agentAdvanced: '高级设置',
   agentAdvancedHint: '模型覆盖、对话上下文、限额与路由优先级；留空即沿用全局默认。',
-  agentAutoAllScopeWarning: '已开启自动回复：留空的站点或路径会匹配全部，该助手会在对应范围内回复每条评论。',
+  agentAutoAllScopeWarning:
+    '已开启自动回复：留空的站点或路径会匹配全部，该助手会在对应范围内回复每条评论。',
   agentBehavior: '行为',
   agentContent: '页面正文',
   agentContext: '对话上下文',
@@ -402,7 +413,8 @@ export const zhCN: LocaleMessages = {
   agentPromptHint:
     '支持 {{agent_name}}、{{page_title}}、{{page_url}}、{{site_name}}、{{page_content}}、{{comments}}、{{current_comment}}。',
   agentContentSelector: '正文选择器',
-  agentContentSelectorHint: '用于提取正文的 CSS 选择器，例如 article 或 .post-content；留空使用内置兜底链。',
+  agentContentSelectorHint:
+    '用于提取正文的 CSS 选择器，例如 article 或 .post-content；留空使用内置兜底链。',
   agentExcludeSelectors: '排除选择器',
   agentExcludeSelectorsHint: '一行一个选择器，例如 nav、.sidebar、.advert。',
   agentContextMode: '上下文来源',

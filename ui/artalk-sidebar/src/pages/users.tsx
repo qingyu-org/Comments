@@ -1,11 +1,13 @@
-import { Button, Chip, Input, Skeleton, toast } from '@heroui/react'
+import { Button, Chip, Skeleton, toast } from '@heroui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ArtalkType } from 'artalk'
-import { Plus, Search, Users } from 'lucide-react'
-import { useState } from 'react'
+import { Plus, Users } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { UserEditorDialog, type EditableUser } from '@/components/UserEditorDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pager } from '@/components/ui/Pager'
+import { QueryError } from '@/components/ui/QueryError'
+import { SearchField } from '@/components/ui/SearchField'
 import { Segmented } from '@/components/ui/Segmented'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { UserAvatar } from '@/components/ui/UserAvatar'
@@ -37,6 +39,7 @@ export function UsersPage() {
   const queryClient = useQueryClient()
   const [type, setType] = useState<UserType>('all')
   const [search, setSearch] = useState('')
+  const [searchText, setSearchText] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = usePageSize('users', 30)
   const changePageSize = (next: number) => {
@@ -46,7 +49,7 @@ export function UsersPage() {
   const [editor, setEditor] = useState<{ open: boolean; user?: EditableUser }>({ open: false })
 
   const queryKey = ['users', site, type, page, pageSize, search]
-  const { data, isPending, isFetching } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
       const res = await getArtalk()
@@ -70,10 +73,12 @@ export function UsersPage() {
     onError: (error) => toast.danger(errorMessage(error)),
   })
 
-  const runSearch = debounce((value: string) => {
-    setSearch(value)
-    setPage(1)
-  }, 350)
+  const runSearch = useRef(
+    debounce((value: string) => {
+      setSearch(value)
+      setPage(1)
+    }, 350),
+  ).current
 
   return (
     <div className="space-y-4 md:space-y-5">
@@ -89,19 +94,21 @@ export function UsersPage() {
       />
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
-        <div className="relative md:flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <Input
-            placeholder={t('search')}
-            aria-label={t('search')}
-            fullWidth
-            className="bg-surface pl-9"
-            onChange={(event) => runSearch(event.target.value)}
-          />
-        </div>
+        <SearchField
+          className="md:flex-1"
+          value={searchText}
+          placeholder={t('search')}
+          onChange={(value) => {
+            setSearchText(value)
+            runSearch(value)
+          }}
+          onClear={() => {
+            runSearch.cancel()
+            setSearchText('')
+            setSearch('')
+            setPage(1)
+          }}
+        />
 
         <Segmented
           items={(
@@ -118,7 +125,13 @@ export function UsersPage() {
         />
       </div>
 
-      {isPending ? (
+      {isError ? (
+        <QueryError
+          description={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, index) => (
             <Skeleton key={index} className="h-16 rounded-xl" />
@@ -220,6 +233,26 @@ export function UsersPage() {
             </div>
           ))}
         </div>
+      ) : search ? (
+        <EmptyState
+          icon={Users}
+          title={t('noMatchingUsers')}
+          description={t('noMatchingDesc')}
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              onPress={() => {
+                runSearch.cancel()
+                setSearchText('')
+                setSearch('')
+                setPage(1)
+              }}
+            >
+              {t('clearSearch')}
+            </Button>
+          }
+        />
       ) : (
         <EmptyState icon={Users} title={t('noUsers')} />
       )}

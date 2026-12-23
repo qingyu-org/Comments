@@ -10,7 +10,7 @@ import { CommentsService } from '@/services/comments'
 import { Fetch } from '@/plugins/list/fetch'
 import type { Context as IContext } from '@/types'
 
-export const version = { app: 'Artalk', version: '2.10.1', commit_hash: 'test' }
+export const version = { app: 'Artalk', version: '2.11.0', commit_hash: 'test' }
 
 export const page: EntityPageDTO = {
   date: '2026-01-01 00:00:00',

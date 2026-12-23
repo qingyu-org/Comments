@@ -1,7 +1,7 @@
 import { Button, Drawer } from '@heroui/react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, MoreHorizontal } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   NAV_ITEMS,
   findNavItem,
@@ -19,6 +19,7 @@ import { LanguageMenu } from '@/components/layout/LanguageMenu'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { useConfirm } from '@/components/ui/confirm'
 import { isEmbedded } from '@/lib/boot'
+import { useBrandName } from '@/lib/console'
 import { t } from '@/lib/i18n'
 import { session, useSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
@@ -92,6 +93,7 @@ function MoreSheet({
                     key={item.id}
                     type="button"
                     onClick={() => onPick(item)}
+                    aria-current={active ? 'page' : undefined}
                     className={cn(
                       'flex flex-col items-center gap-2 rounded-xl border px-2 py-3.5 transition-colors',
                       active
@@ -133,6 +135,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const moreActive = secondary.some((item) => item.path === pathname)
   const currentItem =
     findNavItem(pathname.replace('/', '')) ?? NAV_ITEMS.find((item) => item.path === pathname)
+  const brandName = useBrandName()
+  const pageLabel = currentItem ? t(labelKeyFor(currentItem, view)) : ''
+
+  useEffect(() => {
+    document.title = pageLabel ? `${pageLabel} · ${brandName}` : brandName
+  }, [pageLabel, brandName])
 
   const go = (path: string) => {
     setMoreOpen(false)

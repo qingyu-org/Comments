@@ -54,7 +54,7 @@ docker run -d \
 コンテナイメージは GitHub Container Registry で公開しています：
 
 - `ghcr.io/qingyu-org/comments:latest`
-- `ghcr.io/qingyu-org/comments:<version>`（例：`v2.12.4`）
+- `ghcr.io/qingyu-org/comments:<version>`（例：`v2.12.5`）
 
 中国本土で `ghcr.io` が遅い、または利用できない場合はミラーを試してください：
 

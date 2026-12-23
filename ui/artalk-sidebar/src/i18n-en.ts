@@ -9,6 +9,14 @@ export const en = {
   msgCenter: 'Messages',
   noContent: 'No Content',
   searchHint: 'Search by keywords...',
+  clearSearch: 'Clear search',
+  searchEmpty: 'No comments match your search.',
+  noMatchingUsers: 'No users match your search',
+  noMatchingPages: 'No pages match your search',
+  noMatchingDesc: 'Try a different keyword or clear the search.',
+  loadFailed: 'Could not load this data',
+  loadFailedDesc: 'Check your connection and try again.',
+  retry: 'Retry',
   allSites: 'All Sites',
   siteManage: 'Site Management',
   comment: 'Comment',
@@ -282,6 +290,7 @@ export const en = {
   importDesc: 'Restore from an Artrans file',
   exportDesc: 'Download all comments as an Artrans file',
   payloadInvalid: 'Invalid payload: {error}',
+  payloadObjectExpected: 'a JSON object is expected',
   fileFormatHint: 'Pick a file to upload',
   reset: 'Reset',
   hide: 'Hide',
@@ -371,7 +380,8 @@ export const en = {
   navAgents: 'AI Agents',
   agentManageDesc:
     'Create comment agents, choose the paths each one serves, and tune its prompt, content selector and context window.',
-  agentMasterOff: 'The AI agent master switch is off. Enable it in Settings before agents can reply.',
+  agentMasterOff:
+    'The AI agent master switch is off. Enable it in Settings before agents can reply.',
   agentNotReady:
     'No shared model is configured. Set the model and API URL in Settings, or fill them in on each agent.',
   agentGoSettings: 'Open settings',
@@ -450,7 +460,8 @@ export const en = {
   agentTestURL: 'Page URL',
   agentTestSite: 'Site name',
   agentTestRun: 'Check',
-  agentTestHint: 'Fetch the page with this agent’s selector and check its path scope. No model call.',
+  agentTestHint:
+    'Fetch the page with this agent’s selector and check its path scope. No model call.',
   agentTestAfterSave: 'Save this agent first, then test its scope and selector here.',
   agentTestInside: 'In scope',
   agentTestOutside: 'Out of scope',

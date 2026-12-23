@@ -4,9 +4,10 @@ import { Globe2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { SiteCreateDialog, SiteEditorDialog } from '@/components/SiteDialogs'
 import { t } from '@/lib/i18n'
-import type { SiteData } from '@/lib/api'
+import { errorMessage, type SiteData } from '@/lib/api'
 import { colorFor, formatNumber } from '@/lib/utils'
 import { getArtalk } from '@/lib/artalk'
 import { session } from '@/lib/session'
@@ -16,7 +17,7 @@ export function SitesPage() {
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<SiteData>()
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['sites'],
     queryFn: async () => {
       const res = await getArtalk().ctx.getApi().sites.getSites()
@@ -34,7 +35,7 @@ export function SitesPage() {
     <div className="space-y-4 md:space-y-5">
       <PageHeader
         title={t('navSites')}
-        description={t('siteCount', { count: sites.length })}
+        description={isError ? undefined : t('siteCount', { count: sites.length })}
         actions={
           <Button size="sm" variant="primary" onPress={() => setCreating(true)}>
             <Plus className="size-4" aria-hidden />
@@ -43,7 +44,13 @@ export function SitesPage() {
         }
       />
 
-      {isPending ? (
+      {isError ? (
+        <QueryError
+          description={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : isPending ? (
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <Skeleton key={index} className="h-[92px] rounded-xl" />

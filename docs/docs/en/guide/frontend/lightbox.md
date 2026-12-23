@@ -84,18 +84,14 @@ Artalk.use(ArtalkLightboxPlugin, {
 })
 ```
 
-```ts [FancyBox]
+```ts [Fancybox]
 import Artalk from 'artalk'
 import { ArtalkLightboxPlugin } from '@artalk/plugin-lightbox'
-import 'fancybox/dist/css/jquery.fancybox.css'
-import jQuery from 'jquery'
-
-window.$ = jQuery
+import '@fancyapps/ui/dist/fancybox/fancybox.css'
 
 Artalk.use(ArtalkLightboxPlugin, {
   fancyBox: {
-    // @ts-ignore
-    lib: () => import('fancybox'),
+    lib: () => import('@fancyapps/ui'),
   },
 })
 ```
@@ -116,6 +112,6 @@ Artalk.use(ArtalkLightboxPlugin, {
 
 ---
 
-Currently, the following libraries are supported for automatic integration: [LightGallery](https://github.com/sachinchoolur/lightGallery) • [FancyBox](https://github.com/fancyapps/fancybox) • [lightbox2](https://github.com/lokesh/lightbox2) • [PhotoSwipe](https://photoswipe.com/)
+Currently, the following libraries are supported for automatic integration: [LightGallery](https://github.com/sachinchoolur/lightGallery) • [Fancybox (@fancyapps/ui)](https://github.com/fancyapps/ui) • [lightbox2](https://github.com/lokesh/lightbox2) • [PhotoSwipe](https://photoswipe.com/)
 
 Some lightbox libraries are not yet supported. Contributions are welcome 😉: [@artalk/plugin-lightbox](https://github.com/ArtalkJS/Artalk/blob/master/ui/plugin-lightbox/src/main.ts).

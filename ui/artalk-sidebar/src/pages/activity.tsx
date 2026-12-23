@@ -5,8 +5,9 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight, CalendarDays, Flame, MessageSquare, RefreshCw, ThumbsUp } from 'lucide-react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryError } from '@/components/ui/QueryError'
 import { UserAvatar } from '@/components/ui/UserAvatar'
-import { api } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { avatarUrl } from '@/lib/artalk'
 import { buildWeeks, heatDayCount, isoDay, startOfToday } from '@/lib/heatmap'
 import { getLocale, t } from '@/lib/i18n'
@@ -325,7 +326,7 @@ function RecentList({ items }: { items: ArtalkType.CommentData[] }) {
 
 export function ActivityPage() {
   const { user } = useSession()
-  const { data, isPending, isFetching, refetch } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['activity', user?.email],
     queryFn: () =>
       api<ActivityResponse>('/user/activity', {
@@ -361,58 +362,79 @@ export function ActivityPage() {
         }
       />
 
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
-        <UserAvatar name={user?.name} src={avatarUrl(user?.email ?? '')} size="lg" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] font-semibold">{user?.name || t('unknownUser')}</p>
-          <p className="truncate text-[11.5px] text-muted">{user?.email}</p>
-        </div>
-        {data?.first_date ? (
-          <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-muted">
-            <CalendarDays className="size-3.5" aria-hidden />
-            {t('activitySince', { date: data.first_date })}
-          </span>
-        ) : null}
-      </div>
+      {isError ? (
+        <QueryError
+          description={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : (
+        <>
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
+            <UserAvatar name={user?.name} src={avatarUrl(user?.email ?? '')} size="lg" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-semibold">{user?.name || t('unknownUser')}</p>
+              <p className="truncate text-[11.5px] text-muted">{user?.email}</p>
+            </div>
+            {data?.first_date ? (
+              <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-muted">
+                <CalendarDays className="size-3.5" aria-hidden />
+                {t('activitySince', { date: data.first_date })}
+              </span>
+            ) : null}
+          </div>
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)] xl:items-start">
-        <div className="space-y-3">
           {isPending ? (
-            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <Skeleton key={index} className="h-[76px] rounded-xl" />
-              ))}
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <Skeleton key={index} className="h-[76px] rounded-xl" />
+                ))}
+              </div>
+              <Skeleton className="h-[260px] rounded-xl" />
+              <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+                <Skeleton className="h-[180px] rounded-xl" />
+                <Skeleton className="h-[180px] rounded-xl" />
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-              <Stat
-                icon={MessageSquare}
-                label={t('activityTotal')}
-                value={formatNumber(data?.count)}
-                meta={
-                  data?.pending ? t('activityPendingCount', { count: data.pending }) : undefined
-                }
-              />
-              <Stat
-                icon={CalendarDays}
-                label={t('activityRecent30')}
-                value={formatNumber(recent30)}
-              />
-              <Stat icon={ThumbsUp} label={t('activityVotes')} value={formatNumber(data?.votes)} />
-              <Stat
-                icon={Flame}
-                label={t('activityStreak')}
-                value={t('activityDays', { count: streak })}
-              />
+            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)] xl:items-start">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+                  <Stat
+                    icon={MessageSquare}
+                    label={t('activityTotal')}
+                    value={formatNumber(data?.count)}
+                    meta={
+                      data?.pending ? t('activityPendingCount', { count: data.pending }) : undefined
+                    }
+                  />
+                  <Stat
+                    icon={CalendarDays}
+                    label={t('activityRecent30')}
+                    value={formatNumber(recent30)}
+                  />
+                  <Stat
+                    icon={ThumbsUp}
+                    label={t('activityVotes')}
+                    value={formatNumber(data?.votes)}
+                  />
+                  <Stat
+                    icon={Flame}
+                    label={t('activityStreak')}
+                    value={t('activityDays', { count: streak })}
+                  />
+                </div>
+
+                <Heatmap byDay={byDay} />
+                <WeekdayBars byDay={byDay} />
+              </div>
+
+              <RecentList items={data?.recent ?? []} />
             </div>
           )}
-
-          <Heatmap byDay={byDay} />
-          <WeekdayBars byDay={byDay} />
-        </div>
-
-        <RecentList items={data?.recent ?? []} />
-      </div>
+        </>
+      )}
     </div>
   )
 }

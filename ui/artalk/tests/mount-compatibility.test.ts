@@ -560,7 +560,7 @@ describe('existing API and plugin compatibility', () => {
     const original = JSON.stringify(packs)
     const artalk = await initialize(mockApi(), { emoticons: packs })
     const root = artalk.getEl()
-    root.querySelector<HTMLElement>('[aria-label="Emoji"]')!.click()
+    root.querySelector<HTMLElement>('[aria-label="Emoticons"]')!.click()
     await vi.waitFor(() =>
       expect(
         [...root.querySelectorAll('.atk-grp')].map((group) => group.getAttribute('data-grp-name')),
