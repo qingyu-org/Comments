@@ -43,7 +43,7 @@ security:
   blacklist: [] # 永久黑名单，支持单个 IP 与 CIDR 网段
   whitelist: [] # 白名单，白名单 IP 不计数、不封禁
   event_retention_days: 90 # 攻击记录保留天数
-  exclude_paths: [] # 额外排除的路径，默认为 /captcha/verify
+  exclude_paths: [] # 额外排除的路径，默认已排除 /api/v2/captcha/verify 与 /api/v2/pages/pv
 ```
 
 ::: tip
@@ -78,7 +78,7 @@ server:
 
 - 只统计**写操作**请求（`POST` / `PUT` / `PATCH` / `DELETE`），`GET` / `HEAD` / `OPTIONS` 不计数；
 - 管理员（持有有效管理员 Token）与白名单 IP 的请求不计数、不拦截；
-- `exclude_paths` 中的路径跳过（默认包含 `/captcha/verify`，否则验证码请求本身会被限频卡住）；
+- 用户配置的 `exclude_paths` 按后缀跳过（便于忽略 `/api/v2` 前缀，尾斜杠会被规整）；内置始终精确排除 `/api/v2/captcha/verify`（否则验证码请求本身会被限频卡住）和 `/api/v2/pages/pv`（页面访问量属于正常浏览，不应占用评论等操作的限频额度）；
 - 计数在内存中完成，单进程独立计数，重启后清零；多实例部署时每个实例各自计数，如需全局配额请使用共享存储或前置网关限频；
 - 计数使用固定窗口，统计实现为 O(1) 内存，代价是在窗口边界处最多可能出现两倍突发。
 
@@ -90,10 +90,13 @@ server:
 | `captcha` | 403 | `{"need_captcha": true, "img_data": "..."}` 或 `{"need_captcha": true, "iframe": true}` |
 | `ban` | 403 | `{"ip_banned": true}` |
 
+全站配额超限无法归因到单个 IP，因此统一按 `reject` 返回 429，不会要求验证码（验证通过无法清空全站计数，只会形成循环），也不会处罚单个 IP。
+
 ## 自动封禁
 
-开启 `auto_ban.enabled` 后，每次请求被拦截都会为该 IP 记一次违规；在 `window` 秒内累计达到
+开启 `auto_ban.enabled` 后，每次**单 IP 超限**或验证码校验失败都会为该 IP 记一次违规；在 `window` 秒内累计达到
 `threshold` 次时，该 IP 会被自动写入黑名单（来源标记为 `auto`），时长取自 `auto_ban.duration`。
+全站配额超限不会计入任何 IP 的违规次数。
 
 - `threshold`、`window`、`duration` 填 `0` 时分别回退到默认值 `5`、`3600`、`86400`；
 - `duration: -1` 表示永久封禁；
@@ -144,7 +147,7 @@ server:
 | `rate_limit.ip` / `rate_limit.global` | 各窗口配额，`0` 表示不限 |
 | `auto_ban` | 自动封禁的开关、阈值、窗口与时长 |
 | `blacklist` / `whitelist` | 支持单个 IP 与 CIDR 网段 |
-| `exclude_paths` | 不计入限频的路径，须以 `/` 开头，尾斜杠会被去掉，默认 `/captcha/verify` |
+| `exclude_paths` | 不计入限频的路径，须以 `/` 开头，尾斜杠会被去掉，默认已排除 `/api/v2/captcha/verify` 与 `/api/v2/pages/pv` |
 | `site.captcha.enabled` / `site.captcha.always` / `site.captcha.captcha_type` | 验证码开关与类型 |
 | `site.captcha.action_reset` / `site.captcha.action_limit` | 原有的操作间隔与限频阈值 |
 | `site.captcha.turnstile` / `site.captcha.recaptcha` / `site.captcha.hcaptcha` | `{site_key, secret_key}` |

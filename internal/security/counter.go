@@ -154,10 +154,14 @@ func (c *Counter) Allow(ip string, now time.Time, ipQuota config.SecurityQuotaCo
 	c.global.roll(now)
 	c.global.inc()
 
-	if trip, ok := st.exceeded(ScopeIP, ipQuota); ok {
+	// A global trip must take priority: it applies to the whole site and the
+	// security service handles it as a plain rejection. Reporting the IP trip
+	// first would let a simultaneous global overload trigger captcha, bans, or
+	// auto-bans for an individual visitor.
+	if trip, ok := c.global.exceeded(ScopeGlobal, globalQuota); ok {
 		return trip, false
 	}
-	if trip, ok := c.global.exceeded(ScopeGlobal, globalQuota); ok {
+	if trip, ok := st.exceeded(ScopeIP, ipQuota); ok {
 		return trip, false
 	}
 	return Trip{}, true

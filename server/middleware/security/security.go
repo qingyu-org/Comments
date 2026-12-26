@@ -33,7 +33,7 @@ func Guard(app *core.App) fiber.Handler {
 			return c.Next()
 		}
 
-		if isExcludedPath(conf.Security.ExcludedPaths(), c.Path()) {
+		if isExcludedPath(conf.Security.BuiltinExcludedPaths(), conf.Security.CustomExcludedPaths(), c.Path()) {
 			return c.Next()
 		}
 
@@ -88,10 +88,20 @@ func newCheckInput(c *fiber.Ctx) core.SecurityCheckInput {
 	}
 }
 
-// isExcludedPath 路径是否为排除项（按后缀匹配，便于忽略 `/api/v2` 前缀）
-func isExcludedPath(excluded []string, path string) bool {
-	for _, item := range excluded {
-		item = strings.TrimSpace(item)
+// isExcludedPath 路径是否为排除项
+//
+// 内置默认项只做精确匹配（规整尾斜杠后），避免误豁免其他前缀或子路径；
+// 用户配置项保留后缀匹配，便于忽略 `/api/v2` 前缀。
+func isExcludedPath(builtin, custom []string, path string) bool {
+	path = normalizeExcludePath(path)
+	for _, item := range builtin {
+		item = normalizeExcludePath(strings.TrimSpace(item))
+		if item != "" && path == item {
+			return true
+		}
+	}
+	for _, item := range custom {
+		item = normalizeExcludePath(strings.TrimSpace(item))
 		if item == "" {
 			continue
 		}
@@ -102,6 +112,14 @@ func isExcludedPath(excluded []string, path string) bool {
 		}
 	}
 	return false
+}
+
+// normalizeExcludePath 去掉尾部多余的 `/`，让 `/pages/pv/` 与 `/pages/pv` 命中同一规则
+func normalizeExcludePath(path string) string {
+	if len(path) > 1 {
+		path = strings.TrimRight(path, "/")
+	}
+	return path
 }
 
 // respondCaptcha 与 LimiterGuard 保持一致的响应结构，官方前端无需改动即可弹验证码

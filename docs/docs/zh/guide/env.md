@@ -262,7 +262,7 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_SECURITY_BLACKLIST** | `[]` | 静态黑名单 / 白名单  白名单内的 IP 不会被限频，也不会被封禁。 (IP 或 CIDR 网段，如 "1.2.3.4"、"10.0.0.0/8") | security.blacklist (安全防护 > 静态黑名单 / 白名单  白名单内的 IP 不会被限频，也不会被封禁。) |
 | **ATK_SECURITY_ENABLED** | `false` | 启用安全防护 (限频、IP 封禁、验证码挑战) | security.enabled (安全防护 > 启用安全防护) |
 | **ATK_SECURITY_EVENT_RETENTION_DAYS** | `90` | 安全事件保留天数，过期自动清理 | security.event_retention_days (安全防护 > 安全事件保留天数，过期自动清理) |
-| **ATK_SECURITY_EXCLUDE_PATHS** | `[]` | 从安全防护中排除的路径 (按后缀匹配) | security.exclude_paths (安全防护 > 从安全防护中排除的路径) |
+| **ATK_SECURITY_EXCLUDE_PATHS** | `[]` | 从安全防护中排除的路径 (按后缀匹配)；`/api/v2/captcha/verify` 与 `/api/v2/pages/pv` 始终排除 | security.exclude_paths (安全防护 > 从安全防护中排除的路径) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_DAY** | `0` | Day | security.rate_limit.global.day (安全防护 > 频率限制：每个窗口内允许的写操作次数  先检查单 IP 限额，再检查全局限额。 > Global > Day) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_HOUR** | `0` | Hour | security.rate_limit.global.hour (安全防护 > 频率限制：每个窗口内允许的写操作次数  先检查单 IP 限额，再检查全局限额。 > Global > Hour) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_MINUTE** | `0` | Minute | security.rate_limit.global.minute (安全防护 > 频率限制：每个窗口内允许的写操作次数  先检查单 IP 限额，再检查全局限额。 > Global > Minute) |

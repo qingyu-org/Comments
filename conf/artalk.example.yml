@@ -262,7 +262,7 @@ site:
     geetest:
       captcha_id: ""
       captcha_key: ""
-    # Cap (https://capjs.js.org/)
+    # Cap (https://github.com/tiagozip/cap)
     capjs:
       key_id: ""
       secret_key: ""
@@ -399,7 +399,7 @@ security:
   whitelist: []
   # Security events are kept for N days, then pruned automatically
   event_retention_days: 90
-  # Paths excluded from the guard (suffix match)
+  # Paths excluded from the guard (suffix match); /api/v2/captcha/verify and /api/v2/pages/pv are always excluded
   exclude_paths: []
 
 # Notifications

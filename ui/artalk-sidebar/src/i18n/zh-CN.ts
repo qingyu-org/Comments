@@ -218,6 +218,8 @@ export const zhCN: LocaleMessages = {
   securityCaptchaKeyID: 'Key ID',
 
   securityCaptchaEndpoint: 'API 地址',
+  securityCaptchaCapHint:
+    '只填 Cap 服务地址（不含站点密钥或 /siteverify）。请在 Cap 的「Instance settings → Widget files」开启「Serve widget files from this server」，验证码将从你的 Cap 实例加载。',
   securityBans: 'IP 封禁名单',
   securityBansDesc: '手动与自动封禁的 IP，配置文件黑名单中的条目为只读。',
   securityBanIP: 'IP 或 CIDR',

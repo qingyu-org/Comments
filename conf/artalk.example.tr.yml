@@ -261,7 +261,7 @@ site:
     geetest:
       captcha_id: ""
       captcha_key: ""
-    # Cap (https://capjs.js.org/)
+    # Cap (https://github.com/tiagozip/cap)
     capjs:
       key_id: ""
       secret_key: ""
@@ -389,7 +389,7 @@ security:
   whitelist: []
   # Güvenlik olaylarının saklanma süresi (gün)
   event_retention_days: 90
-  # Korumadan hariç tutulan yollar (son ek eşleşmesi)
+  # Korumadan hariç tutulan yollar (son ek eşleşmesi); /api/v2/captcha/verify ve /api/v2/pages/pv her zaman hariç tutulur
   exclude_paths: []
 
 # Bildirimler

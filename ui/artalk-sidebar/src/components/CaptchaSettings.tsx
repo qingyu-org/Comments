@@ -161,6 +161,7 @@ function CaptchaCredentials({
             }
           />
         </Row>
+        <p className="text-[11px] leading-relaxed text-muted">{t('securityCaptchaCapHint')}</p>
       </div>
     )
   }

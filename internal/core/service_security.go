@@ -143,12 +143,12 @@ func (s *SecurityService) Stats(ip string) SecurityStats {
 }
 
 type SecurityStats struct {
-	TrackedIPs int                `json:"tracked_ips"` // 正在统计的 IP 数
-	ActiveBans int                `json:"active_bans"` // 生效中的封禁数
-	Whitelist  int                `json:"whitelist"`   // 白名单条目数
-	Violations int                `json:"violations"`  // 正在跟踪违规次数的 IP 数
-	Global     security.Snapshot  `json:"global"`
-	IP         *SecurityIPStats   `json:"ip,omitempty"`
+	TrackedIPs int               `json:"tracked_ips"` // 正在统计的 IP 数
+	ActiveBans int               `json:"active_bans"` // 生效中的封禁数
+	Whitelist  int               `json:"whitelist"`   // 白名单条目数
+	Violations int               `json:"violations"`  // 正在跟踪违规次数的 IP 数
+	Global     security.Snapshot `json:"global"`
+	IP         *SecurityIPStats  `json:"ip,omitempty"`
 }
 
 type SecurityIPStats struct {
@@ -202,8 +202,11 @@ func (s *SecurityService) Check(input SecurityCheckInput) SecurityDecision {
 	}
 
 	action := conf.Security.ActionType()
-	if action == config.SecurityActionBan && trip.Scope != security.ScopeIP {
-		// 全局超限无法归咎于单个 IP，退化为直接拒绝
+	ipScope := trip.Scope == security.ScopeIP
+	if !ipScope {
+		// A global trip cannot be attributed to one IP: asking for captcha would
+		// loop because MarkVerified only resets the IP bucket, and auto-banning
+		// would punish visitors for the whole site's traffic. Reject with 429.
 		action = config.SecurityActionReject
 	}
 
@@ -219,7 +222,9 @@ func (s *SecurityService) Check(input SecurityCheckInput) SecurityDecision {
 			decision.Ban = ban
 		}
 	default:
-		s.maybeAutoBan(input.IP, now)
+		if ipScope {
+			s.maybeAutoBan(input.IP, now)
+		}
 	}
 
 	s.recordEvent(entity.SecurityEvent{

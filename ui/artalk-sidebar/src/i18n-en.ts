@@ -225,6 +225,8 @@ export const en = {
   securityCaptchaKeyID: 'Key ID',
 
   securityCaptchaEndpoint: 'API endpoint',
+  securityCaptchaCapHint:
+    'Cap server URL only (no site key or /siteverify). Enable “Serve widget files from this server” in Cap settings so the captcha loads from your instance.',
   securityBans: 'Blocked IPs',
   securityBansDesc: 'Manual and automatic bans. Entries from the config blacklist are read-only.',
   securityBanIP: 'IP or CIDR',

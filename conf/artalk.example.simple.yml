@@ -219,6 +219,7 @@ security:
   blacklist: []
   whitelist: []
   event_retention_days: 90
+  # Paths excluded from the guard (suffix match); /api/v2/captcha/verify and /api/v2/pages/pv are always excluded
   exclude_paths: []
 
 # Notifications

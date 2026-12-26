@@ -129,6 +129,8 @@ func TestCapConfigurationAndPage(t *testing.T) {
 	require.Contains(t, string(page), `https://cap.example/subpath/site-id/`)
 	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/hashwx.wasm`)
 	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/cap_wasm_bg.wasm`)
+	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/widget.js`)
+	require.Contains(t, string(page), `https://cdn.jsdelivr.net/npm/cap-widget@0.1.69`)
 	require.NotContains(t, string(page), "console.log")
 	require.Equal(t, IFrame, checker.Type())
 	for _, endpoint := range []string{"", "cap.example", "ftp://cap.example", "https://user:password@cap.example", "https://cap.example?x=1", "https://cap.example?", "https://cap.example#fragment", "https://bad%host"} {

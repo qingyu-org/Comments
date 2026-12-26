@@ -101,15 +101,25 @@ func TestCounterDayWindowResetsAtMidnight(t *testing.T) {
 	assert.True(t, ok, "a new day should start from zero again")
 }
 
-func TestCounterChecksIPBeforeGlobal(t *testing.T) {
+func TestCounterChecksGlobalBeforeIP(t *testing.T) {
 	c := NewCounter()
 	now := time.Date(2026, 11, 17, 10, 0, 0, 0, time.UTC)
 	globalQuota := quota(1, 0, 0)
+	ipQuota := quota(1, 0, 0)
 
-	_, ok := c.Allow("1.2.3.4", now, config.SecurityQuotaConf{}, globalQuota)
+	_, ok := c.Allow("1.2.3.4", now, ipQuota, globalQuota)
 	require.True(t, ok)
 
-	trip, ok := c.Allow("5.6.7.8", now, config.SecurityQuotaConf{}, globalQuota)
+	// Both the IP and global minute windows are over their limit. The global
+	// trip wins so the service rejects instead of punishing this IP.
+	trip, ok := c.Allow("1.2.3.4", now, ipQuota, globalQuota)
+	require.False(t, ok)
+	assert.Equal(t, ScopeGlobal, trip.Scope)
+	assert.Equal(t, WindowMinute, trip.Window)
+	assert.Equal(t, 2, trip.Count)
+	assert.Equal(t, 1, trip.Limit)
+
+	trip, ok = c.Allow("5.6.7.8", now, config.SecurityQuotaConf{}, globalQuota)
 	require.False(t, ok)
 	assert.Equal(t, ScopeGlobal, trip.Scope)
 	assert.Equal(t, 1, trip.Limit)

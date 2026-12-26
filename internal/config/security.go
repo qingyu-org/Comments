@@ -25,7 +25,7 @@ type SecurityConf struct {
 	// 事件记录保留天数，0 表示永久保留
 	EventRetentionDays int `koanf:"event_retention_days" json:"event_retention_days"`
 
-	// 不参与计数的路径前缀 (默认已忽略 /captcha)
+	// 额外不参与计数的路径（按后缀匹配，内置始终排除 /api/v2/captcha/verify 与 /api/v2/pages/pv）
 	ExcludePaths []string `koanf:"exclude_paths" json:"exclude_paths"`
 }
 
@@ -66,8 +66,20 @@ const (
 	DefaultSecurityEventRetentionDays = 90
 )
 
-// 不参与安全计数与封禁拦截的路径（验证码校验本身必须放行，否则无法自救）
-var defaultSecurityExcludePaths = []string{"/captcha/verify"}
+// 不参与安全计数与封禁拦截的路径（验证码校验本身必须放行，否则无法自救；
+// 页面浏览量是正常浏览产生的写请求，不应占用评论等操作的限频额度）。
+// 使用完整 API 路径，避免后缀匹配误豁免其他同样以这些片段结尾的路由。
+var defaultSecurityExcludePaths = []string{"/api/v2/captcha/verify", "/api/v2/pages/pv"}
+
+// 内置排除路径，只做精确匹配（规整尾斜杠后）
+func (c *SecurityConf) BuiltinExcludedPaths() []string {
+	return defaultSecurityExcludePaths
+}
+
+// 用户额外配置的排除路径，保留按后缀 / 路径边界匹配的语义
+func (c *SecurityConf) CustomExcludedPaths() []string {
+	return c.ExcludePaths
+}
 
 // 实际的排除路径列表：默认值 + 用户配置
 func (c *SecurityConf) ExcludedPaths() []string {

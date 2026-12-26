@@ -39,7 +39,7 @@ site:
     geetest:
       captcha_id: ''
       captcha_key: ''
-    # Cap (https://capjs.js.org/)
+    # Cap (https://github.com/tiagozip/cap)
     capjs:
       key_id: ''
       secret_key: ''
@@ -173,22 +173,24 @@ site:
 
 ## Cap
 
-[Cap](https://capjs.js.org/guide/standalone/) 是可自部署的验证服务。Artalk 对接 Cap Standalone，在服务端验证一次性 token。
+[Cap](https://github.com/tiagozip/cap)（文档：[trycap.dev](https://trycap.dev/)）是可自部署的验证服务。Artalk 对接 Cap 服务端（capd），在服务端验证一次性 token。
 
-先部署 Cap Standalone 及 Redis 或 Valkey，设置 `ENABLE_ASSETS_SERVER=true`，启用组件及 WebAssembly 文件服务。在 Cap 控制台创建站点密钥，然后配置：
+1. 按 Cap 文档部署 capd（例如 Docker 镜像 `tiago2/cap:4`）及 Valkey/Redis，在 Cap 控制台创建站点密钥。
+2. 在 Cap 控制台的「Instance settings → Widget files」开启「Serve widget files from this server」，让 Cap 提供 `widget.js` 与 WebAssembly 文件（Cap 3 也可使用 `ENABLE_ASSETS_SERVER=true` 环境变量）。未开启时，Artalk 验证框会回退到 jsDelivr 上的 widget。
+3. 在 Artalk 控制中心「站点配置 → 验证码」选择 Cap 并填写以下配置，或直接编辑配置文件：
 
 ```yaml
 site:
   captcha:
     captcha_type: capjs
     capjs:
-      key_id: 'YOUR_SITE_KEY_ID'
+      key_id: 'YOUR_SITE_KEY'
       secret_key: 'YOUR_SITE_SECRET'
       api_endpoint: 'https://cap.example.com'
 ```
 
-`api_endpoint` 填写 Cap 服务地址，不包含站点密钥或 `/siteverify` 路径。浏览器和 Artalk 服务端都需要能访问它。Artalk 使用 HTTPS 时，Cap 也使用 HTTPS。密钥仅保存在服务端。如果在 Cap 限制来源，请允许承载验证框的 Artalk 服务端来源。
+`key_id` 是 Cap 站点密钥（Site key），`secret_key` 是该站点的 Secret key（通常以 `sk-` 开头，不是 `ADMIN_KEY`）。`api_endpoint` 填写 Cap 服务地址，不包含站点密钥或 `/siteverify` 路径。浏览器和 Artalk 服务端都需要能访问它；Artalk 使用 HTTPS 时 Cap 也应使用 HTTPS。密钥仅保存在服务端。如果在 Cap 中限制来源，请允许承载验证框的 Artalk 服务端来源。
 
-已测试 Cap Standalone 3.1.13、组件 0.1.58 和 WebAssembly 0.0.8。可在 Cap 设置 `WIDGET_VERSION=0.1.58` 和 `WASM_VERSION=0.0.8` 固定资源版本。Cap 在服务端下载资源，浏览器从你的 Cap 地址加载。
+验证框会优先加载 Cap 服务端 `/assets/widget.js` 及 `/assets/cap_wasm_bg.wasm`、`/assets/hashwx.wasm`，兼容 Cap 4 的资源布局；若服务端未提供资源，则回退到固定版本的 jsDelivr widget。可在 Cap 控制台固定 widget / WASM 版本。Cap 提高自动化请求的成本，但不能保证访问者是真人，请按需保留 Artalk 的限流和评论审核。
 
-Cap 提高自动化请求的成本，但不能保证访问者是真人。请按需保留 Artalk 的限流和评论审核。
+如果为 Artalk 响应配置了严格的 CSP，验证码页面（`/api/v2/captcha/`）也需要放行：`script-src` 允许 Cap 服务地址与 `https://cdn.jsdelivr.net`（以及页面内联脚本，或对验证码页面单独配置策略），`connect-src` 允许 Cap 服务地址，并加入 `'wasm-unsafe-eval'` 以加载 WebAssembly。建议开启 Cap 的「Serve widget files from this server」使用自建资源，减少对 CDN 的依赖。

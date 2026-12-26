@@ -39,7 +39,7 @@ site:
     geetest:
       captcha_id: ''
       captcha_key: ''
-    # Cap (https://capjs.js.org/)
+    # Cap (https://github.com/tiagozip/cap)
     capjs:
       key_id: ''
       secret_key: ''
@@ -173,22 +173,24 @@ site:
 
 ## Cap
 
-[Cap](https://capjs.js.org/guide/standalone/) is a self-hosted verification service. Artalk connects to Cap Standalone and checks each token on the server.
+[Cap](https://github.com/tiagozip/cap) (docs: [trycap.dev](https://trycap.dev/)) is a self-hosted verification service. Artalk connects to a Cap server (capd) and checks each token on the server.
 
-Deploy Cap Standalone with Redis or Valkey. Set `ENABLE_ASSETS_SERVER=true` so Cap serves the widget and WebAssembly files. Create a site key in the Cap dashboard, then set:
+1. Deploy capd (for example the `tiago2/cap:4` Docker image) with Valkey/Redis as described by Cap, then create a site key in the Cap dashboard.
+2. In the Cap dashboard, open **Instance settings → Widget files** and enable **Serve widget files from this server** so Cap serves `widget.js` and the WebAssembly files (Cap 3 can also use the `ENABLE_ASSETS_SERVER=true` environment variable). If this is off, the Artalk captcha frame falls back to the pinned jsDelivr widget.
+3. In the Artalk console, open **Site config → Captcha**, choose Cap and fill in the fields below, or edit the config file directly:
 
 ```yaml
 site:
   captcha:
     captcha_type: capjs
     capjs:
-      key_id: 'YOUR_SITE_KEY_ID'
+      key_id: 'YOUR_SITE_KEY'
       secret_key: 'YOUR_SITE_SECRET'
       api_endpoint: 'https://cap.example.com'
 ```
 
-Use the Cap server URL for `api_endpoint`, without the site key or `/siteverify` path. Both the browser and Artalk must reach this URL. Use HTTPS when Artalk uses HTTPS. Keep the secret key on the server. If you restrict origins in Cap, allow the Artalk server origin that hosts the verification frame.
+`key_id` is the Cap site key and `secret_key` is that site's secret key (usually starting with `sk-`; it is not `ADMIN_KEY`). Use the Cap server URL for `api_endpoint`, without the site key or `/siteverify` path. Both the browser and Artalk must reach this URL. Use HTTPS when Artalk uses HTTPS. Keep the secret key on the server. If you restrict origins in Cap, allow the Artalk server origin that hosts the verification frame.
 
-This integration was tested with Cap Standalone 3.1.13, widget 0.1.58, and WebAssembly 0.0.8. Set `WIDGET_VERSION=0.1.58` and `WASM_VERSION=0.0.8` in Cap to pin these assets. Cap downloads them on the server; the browser loads them from your Cap URL.
+The frame loads `/assets/widget.js`, `/assets/cap_wasm_bg.wasm` and `/assets/hashwx.wasm` from your Cap server first, matching Cap 4's asset layout; if those files are unavailable it falls back to a pinned jsDelivr widget build. You can pin widget and WASM versions in the Cap dashboard. Cap adds work for automated clients but does not guarantee a visitor is human; keep Artalk's rate limits and moderation enabled as needed.
 
-Cap adds work for automated clients. It does not guarantee that a visitor is human. Keep Artalk's rate limits and moderation enabled as needed.
+If you enforce a strict CSP on Artalk responses, the captcha page (`/api/v2/captcha/`) also needs to allow: the Cap server and `https://cdn.jsdelivr.net` in `script-src` (plus the page's inline script, or a separate policy for the captcha page), the Cap server in `connect-src`, and `'wasm-unsafe-eval'` for WebAssembly. Enabling **Serve widget files from this server** in Cap is recommended so the frame uses your own assets and avoids the CDN fallback.

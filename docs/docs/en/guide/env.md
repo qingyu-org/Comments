@@ -261,7 +261,7 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_SECURITY_BLACKLIST** | `[]` | Static blacklist / whitelist  Whitelisted IPs are never limited nor banned. (IP or CIDR, e.g. "1.2.3.4", "10.0.0.0/8") | security.blacklist (Security > Static blacklist / whitelist  Whitelisted IPs are never limited nor banned.) |
 | **ATK_SECURITY_ENABLED** | `false` | Enable the security guard (rate limit, IP ban, captcha challenge) | security.enabled (Security > Enable the security guard) |
 | **ATK_SECURITY_EVENT_RETENTION_DAYS** | `90` | Security events are kept for N days, then pruned automatically | security.event_retention_days (Security > Security events are kept for N days, then pruned automatically) |
-| **ATK_SECURITY_EXCLUDE_PATHS** | `[]` | Paths excluded from the guard (suffix match) | security.exclude_paths (Security > Paths excluded from the guard) |
+| **ATK_SECURITY_EXCLUDE_PATHS** | `[]` | Paths excluded from the guard (suffix match); `/api/v2/captcha/verify` and `/api/v2/pages/pv` are always excluded | security.exclude_paths (Security > Paths excluded from the guard) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_DAY** | `0` | Day | security.rate_limit.global.day (Security > Rate limit: allowed write requests per window  The per-IP limit is checked first, then the global one. > Global > Day) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_HOUR** | `0` | Hour | security.rate_limit.global.hour (Security > Rate limit: allowed write requests per window  The per-IP limit is checked first, then the global one. > Global > Hour) |
 | **ATK_SECURITY_RATE_LIMIT_GLOBAL_MINUTE** | `0` | Minute | security.rate_limit.global.minute (Security > Rate limit: allowed write requests per window  The per-IP limit is checked first, then the global one. > Global > Minute) |

@@ -267,7 +267,7 @@ site:
     geetest:
       captcha_id: ""
       captcha_key: ""
-    # Cap (https://capjs.js.org/)
+    # Cap (https://github.com/tiagozip/cap)
     capjs:
       key_id: ""
       secret_key: ""
@@ -399,7 +399,7 @@ security:
   whitelist: []
   # 安全事件保留天數，過期自動清理
   event_retention_days: 90
-  # 從安全防護中排除的路徑 (按後綴匹配)
+  # 從安全防護中排除的路徑 (按後綴匹配)；/api/v2/captcha/verify 與 /api/v2/pages/pv 始終排除
   exclude_paths: []
 
 # 通知
