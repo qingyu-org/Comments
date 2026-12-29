@@ -126,13 +126,92 @@ func TestCapConfigurationAndPage(t *testing.T) {
 	page, err := checker.Get()
 	require.NoError(t, err)
 	require.NotContains(t, string(page), conf.SecretKey)
-	require.Contains(t, string(page), `https://cap.example/subpath/site-id/`)
-	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/hashwx.wasm`)
-	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/cap_wasm_bg.wasm`)
-	require.Contains(t, string(page), `https:\/\/cap.example\/subpath/assets/widget.js`)
-	require.Contains(t, string(page), `https://cdn.jsdelivr.net/npm/cap-widget@0.1.69`)
+	// html/template escapes slash characters inside JS string literals.
+	pageText := strings.ReplaceAll(string(page), `\/`, `/`)
+	require.Contains(t, pageText, `https://cap.example/subpath/site-id/`)
+	require.Contains(t, pageText, `https://cap.example/subpath/assets/hashwx.wasm`)
+	require.Contains(t, pageText, `https://cap.example/subpath/assets/cap_wasm_bg.wasm`)
+	require.Contains(t, pageText, `https://cap.example/subpath/assets/widget.js`)
+	require.Contains(t, pageText, `https://cdn.jsdelivr.net/npm/cap-widget@0.1.69`)
 	require.NotContains(t, string(page), "console.log")
 	require.Equal(t, IFrame, checker.Type())
+
+	for _, tc := range []struct {
+		name string
+		set  func(*config.CapJSConf)
+		want []string
+	}{
+		{
+			name: "custom widget and solver URLs",
+			set: func(c *config.CapJSConf) {
+				c.WidgetURL = " https://static.example/cap/widget.js?v=2 "
+				c.WasmURL = "/_assets/custom.wasm"
+				c.HashWXURL = "https://static.example/cap/hashwx.wasm"
+			},
+			want: []string{
+				`https://static.example/cap/widget.js?v=2`,
+				`/_assets/custom.wasm`,
+				`https://static.example/cap/hashwx.wasm`,
+			},
+		},
+		{
+			name: "explicit widget URL disables the CDN fallback",
+			set: func(c *config.CapJSConf) {
+				c.WidgetURL = "https://static.example/cap/widget.js"
+			},
+			want: []string{`https://static.example/cap/widget.js`},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			custom := conf
+			tc.set(&custom)
+			rendered, err := NewCapJSChecker(&custom, &User{}).Get()
+			require.NoError(t, err)
+			text := strings.ReplaceAll(string(rendered), `\/`, `/`)
+			for _, want := range tc.want {
+				require.Contains(t, text, want)
+			}
+			if custom.WidgetURL != "" {
+				require.NotContains(t, text, "https://cdn.jsdelivr.net/npm/cap-widget@0.1.69")
+			}
+		})
+	}
+
+	invalidWidgetURLs := []string{
+		"javascript:alert(1)",
+		"data:text/javascript,alert(1)",
+		"//evil.example/widget.js",
+		"ftp://static.example/widget.js",
+		"https://user:pass@static.example/widget.js",
+		"https://static.example/widget.js\nwindow.evil=1",
+	}
+	for _, field := range []string{"widget_url", "wasm_url", "hashwx_url"} {
+		for _, invalidURL := range invalidWidgetURLs {
+			invalidAssets := conf
+			switch field {
+			case "widget_url":
+				invalidAssets.WidgetURL = invalidURL
+			case "wasm_url":
+				invalidAssets.WasmURL = invalidURL
+			case "hashwx_url":
+				invalidAssets.HashWXURL = invalidURL
+			}
+			_, err := NewCapJSChecker(&invalidAssets, &User{}).Get()
+			require.Error(t, err, "%s=%q", field, invalidURL)
+		}
+	}
+
+	testPage, err := checker.Render(CapFrameOptions{
+		Test:         true,
+		TestID:       "test-id",
+		ParentOrigin: "https://admin.example",
+	})
+	require.NoError(t, err)
+	testText := strings.ReplaceAll(string(testPage), `\/`, `/`)
+	require.Contains(t, testText, `const testMode =  true`)
+	require.Contains(t, testText, `test-id`)
+	require.Contains(t, testText, `https://admin.example`)
+	require.Contains(t, testText, `artalk-captcha-test`)
 	for _, endpoint := range []string{"", "cap.example", "ftp://cap.example", "https://user:password@cap.example", "https://cap.example?x=1", "https://cap.example?", "https://cap.example#fragment", "https://bad%host"} {
 		invalid := conf
 		invalid.APIEndpoint = endpoint

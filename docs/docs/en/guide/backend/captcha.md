@@ -187,10 +187,15 @@ site:
       key_id: 'YOUR_SITE_KEY'
       secret_key: 'YOUR_SITE_SECRET'
       api_endpoint: 'https://cap.example.com'
+      widget_url: '' # optional; defaults to {api_endpoint}/assets/widget.js
+      wasm_url: '' # optional; defaults to {api_endpoint}/assets/cap_wasm_bg.wasm
+      hashwx_url: '' # optional; defaults to {api_endpoint}/assets/hashwx.wasm
 ```
 
 `key_id` is the Cap site key and `secret_key` is that site's secret key (usually starting with `sk-`; it is not `ADMIN_KEY`). Use the Cap server URL for `api_endpoint`, without the site key or `/siteverify` path. Both the browser and Artalk must reach this URL. Use HTTPS when Artalk uses HTTPS. Keep the secret key on the server. If you restrict origins in Cap, allow the Artalk server origin that hosts the verification frame.
 
+`widget_url`, `wasm_url` and `hashwx_url` are the captcha JS, WASM solver and HashWX solver URLs. All three are editable in the console and default to `{api_endpoint}/assets/...` when left empty. They accept `http(s)://` URLs or root-relative paths starting with `/`. When `widget_url` is empty and the Cap server does not serve widget files, the frame falls back to a pinned jsDelivr widget build (explicit WASM / HashWX URLs are kept; empty ones use the CDN widget's built-in solvers); when `widget_url` is set explicitly, only that URL is loaded and a load failure is shown directly. After configuring, click **Test** in the console to open a preview using the current form values (no need to save first) and verify a one-time token. Testing does not save configuration or affect security counters or auto-ban rules.
+
 The frame loads `/assets/widget.js`, `/assets/cap_wasm_bg.wasm` and `/assets/hashwx.wasm` from your Cap server first, matching Cap 4's asset layout; if those files are unavailable it falls back to a pinned jsDelivr widget build. You can pin widget and WASM versions in the Cap dashboard. Cap adds work for automated clients but does not guarantee a visitor is human; keep Artalk's rate limits and moderation enabled as needed.
 
-If you enforce a strict CSP on Artalk responses, the captcha page (`/api/v2/captcha/`) also needs to allow: the Cap server and `https://cdn.jsdelivr.net` in `script-src` (plus the page's inline script, or a separate policy for the captcha page), the Cap server in `connect-src`, and `'wasm-unsafe-eval'` for WebAssembly. Enabling **Serve widget files from this server** in Cap is recommended so the frame uses your own assets and avoids the CDN fallback.
+If you enforce a strict CSP on Artalk responses, the captcha page (`/api/v2/captcha/`) also needs to allow: the Cap server, `https://cdn.jsdelivr.net`, and any custom JS / WASM / HashWX asset origins in `script-src` (plus the page's inline script, or a separate policy for the captcha page), the Cap server and custom asset origins in `connect-src`, and `'wasm-unsafe-eval'` for WebAssembly. Enabling **Serve widget files from this server** in Cap is recommended so the frame uses your own assets and avoids the CDN fallback.

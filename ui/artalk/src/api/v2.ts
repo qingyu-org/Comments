@@ -819,8 +819,11 @@ export interface HandlerSecurityAutoBanConfig {
 
 export interface HandlerSecurityCapJSConfig {
   api_endpoint: string
+  hashwx_url: string
   key_id: string
   secret_key: string
+  wasm_url: string
+  widget_url: string
 }
 
 export interface HandlerSecurityCaptchaConfig {

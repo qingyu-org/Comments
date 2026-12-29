@@ -3,6 +3,7 @@ package handler
 import (
 	"strings"
 
+	"github.com/artalkjs/artalk/v2/internal/captcha"
 	"github.com/artalkjs/artalk/v2/internal/config"
 	"github.com/artalkjs/artalk/v2/internal/core"
 	"github.com/artalkjs/artalk/v2/internal/log"
@@ -30,6 +31,9 @@ type SecurityCapJSConfig struct {
 	KeyID       string `json:"key_id"`
 	SecretKey   string `json:"secret_key"`
 	APIEndpoint string `json:"api_endpoint"`
+	WidgetURL   string `json:"widget_url"`
+	WasmURL     string `json:"wasm_url"`
+	HashWXURL   string `json:"hashwx_url"`
 }
 
 type SecurityCaptchaConfig struct {
@@ -229,6 +233,9 @@ func buildSecurityConfigResponse(app *core.App) ResponseSecurityConfig {
 			KeyID:       conf.Captcha.CapJS.KeyID,
 			SecretKey:   conf.Captcha.CapJS.SecretKey,
 			APIEndpoint: conf.Captcha.CapJS.APIEndpoint,
+			WidgetURL:   conf.Captcha.CapJS.WidgetURL,
+			WasmURL:     conf.Captcha.CapJS.WasmURL,
+			HashWXURL:   conf.Captcha.CapJS.HashWXURL,
 		},
 	}
 
@@ -343,9 +350,23 @@ func securityConfigUpdates(p *ParamsSecurityConfigSave) (map[string]any, error) 
 			providerUpdates(updates, "site.captcha.hcaptcha", p.Captcha.HCaptcha.SiteKey, p.Captcha.HCaptcha.SecretKey)
 		}
 		if p.Captcha.CapJS != nil {
-			updates["site.captcha.capjs.key_id"] = strings.TrimSpace(p.Captcha.CapJS.KeyID)
-			updates["site.captcha.capjs.secret_key"] = strings.TrimSpace(p.Captcha.CapJS.SecretKey)
-			updates["site.captcha.capjs.api_endpoint"] = strings.TrimSpace(p.Captcha.CapJS.APIEndpoint)
+			capjs, err := captcha.NormalizeCapJSConf(config.CapJSConf{
+				KeyID:       p.Captcha.CapJS.KeyID,
+				SecretKey:   p.Captcha.CapJS.SecretKey,
+				APIEndpoint: p.Captcha.CapJS.APIEndpoint,
+				WidgetURL:   p.Captcha.CapJS.WidgetURL,
+				WasmURL:     p.Captcha.CapJS.WasmURL,
+				HashWXURL:   p.Captcha.CapJS.HashWXURL,
+			})
+			if err != nil {
+				return nil, err
+			}
+			updates["site.captcha.capjs.key_id"] = capjs.KeyID
+			updates["site.captcha.capjs.secret_key"] = capjs.SecretKey
+			updates["site.captcha.capjs.api_endpoint"] = capjs.APIEndpoint
+			updates["site.captcha.capjs.widget_url"] = capjs.WidgetURL
+			updates["site.captcha.capjs.wasm_url"] = capjs.WasmURL
+			updates["site.captcha.capjs.hashwx_url"] = capjs.HashWXURL
 		}
 	}
 

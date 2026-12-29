@@ -53,4 +53,8 @@ type CapJSConf struct {
 	KeyID       string `koanf:"key_id" json:"key_id"`
 	SecretKey   string `koanf:"secret_key" json:"secret_key"`
 	APIEndpoint string `koanf:"api_endpoint" json:"api_endpoint"`
+	// 可选：自定义资源地址，留空使用 APIEndpoint 下的 /assets/... 默认资源
+	WidgetURL string `koanf:"widget_url" json:"widget_url"`
+	WasmURL   string `koanf:"wasm_url" json:"wasm_url"`
+	HashWXURL string `koanf:"hashwx_url" json:"hashwx_url"`
 }

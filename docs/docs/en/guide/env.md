@@ -301,8 +301,11 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_SITE_CAPTCHA_ACTION_RESET** | `60` | Reset Timeout (timeout to reset action counter. unit: s, set to -1 to disable) | site.captcha.action_reset (Site & interface > Captcha > Reset Timeout) |
 | **ATK_SITE_CAPTCHA_ALWAYS** | `false` | Captcha is required always | site.captcha.always (Site & interface > Captcha > Captcha is required always) |
 | **ATK_SITE_CAPTCHA_CAPJS_API_ENDPOINT** | `""` | ApiEndpoint | site.captcha.capjs.api_endpoint (Site & interface > Captcha > Cap > ApiEndpoint) |
+| **ATK_SITE_CAPTCHA_CAPJS_HASHWX_URL** | `""` | HashWX solver URL (optional; defaults to {api_endpoint}/assets/hashwx.wasm) | site.captcha.capjs.hashwx_url (Site & interface > Captcha > Cap > HashWX solver URL) |
 | **ATK_SITE_CAPTCHA_CAPJS_KEY_ID** | `""` | KeyId | site.captcha.capjs.key_id (Site & interface > Captcha > Cap > KeyId) |
 | **ATK_SITE_CAPTCHA_CAPJS_SECRET_KEY** | `""` | SecretKey | site.captcha.capjs.secret_key (Site & interface > Captcha > Cap > SecretKey) |
+| **ATK_SITE_CAPTCHA_CAPJS_WASM_URL** | `""` | WASM solver URL (optional; defaults to {api_endpoint}/assets/cap_wasm_bg.wasm) | site.captcha.capjs.wasm_url (Site & interface > Captcha > Cap > WASM solver URL) |
+| **ATK_SITE_CAPTCHA_CAPJS_WIDGET_URL** | `""` | JS URL (leave empty to use {api_endpoint}/assets/widget.js with CDN fallback) | site.captcha.capjs.widget_url (Site & interface > Captcha > Cap > JS URL) |
 | **ATK_SITE_CAPTCHA_CAPTCHA_TYPE** | `"image"` | Captcha type (可选：`["image", "turnstile", "recaptcha", "hcaptcha", "geetest", "capjs"]`) | site.captcha.captcha_type (Site & interface > Captcha > Captcha type) |
 | **ATK_SITE_CAPTCHA_ENABLED** | `true` | Enable captcha | site.captcha.enabled (Site & interface > Captcha > Enable captcha) |
 | **ATK_SITE_CAPTCHA_GEETEST_CAPTCHA_ID** | `""` | CaptchaId | site.captcha.geetest.captcha_id (Site & interface > Captcha > Geetest > CaptchaId) |

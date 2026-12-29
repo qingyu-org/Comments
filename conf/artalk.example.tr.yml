@@ -266,6 +266,12 @@ site:
       key_id: ""
       secret_key: ""
       api_endpoint: ""
+      # JS adresi (boşsa {api_endpoint}/assets/widget.js kullanılır, CDN yedeği vardır)
+      widget_url: ""
+      # WASM çözücü adresi (isteğe bağlı; varsayılan {api_endpoint}/assets/cap_wasm_bg.wasm)
+      wasm_url: ""
+      # HashWX çözücü adresi (isteğe bağlı; varsayılan {api_endpoint}/assets/hashwx.wasm)
+      hashwx_url: ""
 
 # İçerik ve moderasyon
 content:

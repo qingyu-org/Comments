@@ -302,8 +302,11 @@ ATK_SERVER_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_SITE_CAPTCHA_ACTION_RESET** | `60` | 重置操作计数器超时 (单位：s, 设为 -1 不重置) | site.captcha.action_reset (站点与界面 > 验证码 > 重置操作计数器超时) |
 | **ATK_SITE_CAPTCHA_ALWAYS** | `false` | 总是需要验证码 | site.captcha.always (站点与界面 > 验证码 > 总是需要验证码) |
 | **ATK_SITE_CAPTCHA_CAPJS_API_ENDPOINT** | `""` | ApiEndpoint | site.captcha.capjs.api_endpoint (站点与界面 > 验证码 > Cap > ApiEndpoint) |
+| **ATK_SITE_CAPTCHA_CAPJS_HASHWX_URL** | `""` | HashWX 求解器地址 (可选，留空使用 {api_endpoint}/assets/hashwx.wasm) | site.captcha.capjs.hashwx_url (站点与界面 > 验证码 > Cap > HashWX 求解器地址) |
 | **ATK_SITE_CAPTCHA_CAPJS_KEY_ID** | `""` | KeyId | site.captcha.capjs.key_id (站点与界面 > 验证码 > Cap > KeyId) |
 | **ATK_SITE_CAPTCHA_CAPJS_SECRET_KEY** | `""` | SecretKey | site.captcha.capjs.secret_key (站点与界面 > 验证码 > Cap > SecretKey) |
+| **ATK_SITE_CAPTCHA_CAPJS_WASM_URL** | `""` | WASM 求解器地址 (可选，留空使用 {api_endpoint}/assets/cap_wasm_bg.wasm) | site.captcha.capjs.wasm_url (站点与界面 > 验证码 > Cap > WASM 求解器地址) |
+| **ATK_SITE_CAPTCHA_CAPJS_WIDGET_URL** | `""` | JS 地址 (留空使用 {api_endpoint}/assets/widget.js，加载失败时回退 CDN) | site.captcha.capjs.widget_url (站点与界面 > 验证码 > Cap > JS 地址) |
 | **ATK_SITE_CAPTCHA_CAPTCHA_TYPE** | `"image"` | 验证类型 (可选：`["image", "turnstile", "recaptcha", "hcaptcha", "geetest", "capjs"]`) | site.captcha.captcha_type (站点与界面 > 验证码 > 验证类型) |
 | **ATK_SITE_CAPTCHA_ENABLED** | `true` | 启用验证码 | site.captcha.enabled (站点与界面 > 验证码 > 启用验证码) |
 | **ATK_SITE_CAPTCHA_GEETEST_CAPTCHA_ID** | `""` | CaptchaId | site.captcha.geetest.captcha_id (站点与界面 > 验证码 > Geetest 极验 > CaptchaId) |

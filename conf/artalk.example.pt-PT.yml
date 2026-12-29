@@ -178,6 +178,12 @@ site:
       key_id: ""
       secret_key: ""
       api_endpoint: ""
+      # URL do JS (vazio usa {api_endpoint}/assets/widget.js com fallback CDN)
+      widget_url: ""
+      # URL do solver WASM (opcional; padrão {api_endpoint}/assets/cap_wasm_bg.wasm)
+      wasm_url: ""
+      # URL do solver HashWX (opcional; padrão {api_endpoint}/assets/hashwx.wasm)
+      hashwx_url: ""
 
 # Conteúdo e moderação
 content:

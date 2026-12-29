@@ -136,6 +136,9 @@ site:
       key_id: ""
       secret_key: ""
       api_endpoint: ""
+      widget_url: ""
+      wasm_url: ""
+      hashwx_url: ""
 
 # Content & moderation
 content:

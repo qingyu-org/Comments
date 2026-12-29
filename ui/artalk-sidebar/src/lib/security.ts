@@ -27,6 +27,15 @@ export interface CapJSKeys {
   key_id: string
   secret_key: string
   api_endpoint: string
+  widget_url: string
+  wasm_url: string
+  hashwx_url: string
+}
+
+export interface CapTestSession {
+  id: string
+  url: string
+  expires_at: number
 }
 
 export interface CaptchaConfig {
@@ -136,4 +145,11 @@ export const securityApi = {
   deleteEvent: (id: number) => api<unknown>(`/security/events/${id}`, { method: 'DELETE' }),
   clearEvents: (query: { kind?: string; ip?: string; days: number }) =>
     api<unknown>('/security/events', { method: 'DELETE', query }),
+  createCapTest: (capjs: CapJSKeys, origin: string) =>
+    api<CapTestSession>('/captcha/test', { method: 'POST', body: { capjs, origin } }),
+  verifyCapTest: (id: string, value: string) =>
+    api<unknown>(`/captcha/test/${encodeURIComponent(id)}/verify`, {
+      method: 'POST',
+      body: { value },
+    }),
 }

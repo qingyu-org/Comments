@@ -18,10 +18,20 @@ type CapJSCaptchaChecker struct {
 	KeyID       string
 	SecretKey   string
 	APIEndpoint string
+	WidgetURL   string
+	WasmURL     string
+	HashWXURL   string
 }
 
 func NewCapJSChecker(conf *config.CapJSConf, _ *User) *CapJSCaptchaChecker {
-	return &CapJSCaptchaChecker{KeyID: conf.KeyID, SecretKey: conf.SecretKey, APIEndpoint: conf.APIEndpoint}
+	return &CapJSCaptchaChecker{
+		KeyID:       conf.KeyID,
+		SecretKey:   conf.SecretKey,
+		APIEndpoint: conf.APIEndpoint,
+		WidgetURL:   conf.WidgetURL,
+		WasmURL:     conf.WasmURL,
+		HashWXURL:   conf.HashWXURL,
+	}
 }
 
 func (c *CapJSCaptchaChecker) baseURL() (string, error) {
@@ -33,6 +43,27 @@ func (c *CapJSCaptchaChecker) baseURL() (string, error) {
 		return "", fmt.Errorf("Cap requires a site key ID and secret key")
 	}
 	return strings.TrimRight(u.String(), "/"), nil
+}
+
+func (c *CapJSCaptchaChecker) capConf() config.CapJSConf {
+	return config.CapJSConf{
+		KeyID:       c.KeyID,
+		SecretKey:   c.SecretKey,
+		APIEndpoint: c.APIEndpoint,
+		WidgetURL:   c.WidgetURL,
+		WasmURL:     c.WasmURL,
+		HashWXURL:   c.HashWXURL,
+	}
+}
+
+// Validate 校验服务端校验配置与页面资源地址
+func (c *CapJSCaptchaChecker) Validate() error {
+	base, err := c.baseURL()
+	if err != nil {
+		return err
+	}
+	_, err = ResolveCapAssetURLs(c.capConf(), base)
+	return err
 }
 
 func (c *CapJSCaptchaChecker) Check(value string) (bool, error) {
@@ -80,10 +111,37 @@ func (c *CapJSCaptchaChecker) Check(value string) (bool, error) {
 
 func (c *CapJSCaptchaChecker) Type() CaptchaType { return IFrame }
 
-func (c *CapJSCaptchaChecker) Get() ([]byte, error) {
+// CapFrameOptions 用于管理员预览/测试页面。
+type CapFrameOptions struct {
+	Test         bool
+	TestID       string
+	ParentOrigin string
+}
+
+func (c *CapJSCaptchaChecker) Render(opts CapFrameOptions) ([]byte, error) {
 	base, err := c.baseURL()
 	if err != nil {
 		return nil, err
 	}
-	return RenderIFrame("capjs.html", Map{"api_endpoint": base, "key_id": c.KeyID})
+	assets, err := ResolveCapAssetURLs(c.capConf(), base)
+	if err != nil {
+		return nil, err
+	}
+	return RenderIFrame("capjs.html", Map{
+		"api_endpoint":        base,
+		"key_id":              c.KeyID,
+		"widget_url":          assets.WidgetURL,
+		"widget_fallback":     assets.WidgetFallbackURL,
+		"wasm_url":            assets.WasmURL,
+		"hashwx_url":          assets.HashWXURL,
+		"wasm_fallback_url":   assets.FallbackWasmURL,
+		"hashwx_fallback_url": assets.FallbackHashWXURL,
+		"test_mode":           opts.Test,
+		"test_id":             opts.TestID,
+		"parent_origin":       opts.ParentOrigin,
+	})
+}
+
+func (c *CapJSCaptchaChecker) Get() ([]byte, error) {
+	return c.Render(CapFrameOptions{})
 }

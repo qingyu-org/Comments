@@ -267,6 +267,12 @@ site:
       key_id: ""
       secret_key: ""
       api_endpoint: ""
+      # JS URL (leave empty to use {api_endpoint}/assets/widget.js with CDN fallback)
+      widget_url: ""
+      # WASM solver URL (optional; defaults to {api_endpoint}/assets/cap_wasm_bg.wasm)
+      wasm_url: ""
+      # HashWX solver URL (optional; defaults to {api_endpoint}/assets/hashwx.wasm)
+      hashwx_url: ""
 
 # Content & moderation
 content:

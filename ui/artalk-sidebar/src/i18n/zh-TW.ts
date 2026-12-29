@@ -220,6 +220,21 @@ export const zhTW: LocaleMessages = {
   securityCaptchaEndpoint: 'API 位址',
   securityCaptchaCapHint:
     '只填 Cap 服務位址（不含站點密鑰或 /siteverify）。請在 Cap 的「Instance settings → Widget files」開啟「Serve widget files from this server」，驗證碼將從你的 Cap 實例載入。',
+  securityCaptchaCapWidgetURL: '驗證碼 JS 位址',
+  securityCaptchaCapWasmURL: 'WASM 求解器位址（選填）',
+  securityCaptchaCapHashWXURL: 'HashWX 求解器位址（選填）',
+  securityCaptchaCapAssetsHint:
+    '三個資源位址留空時預設使用 Cap 服務位址下的 /assets/...；JS 位址留空且伺服器資源載入失敗時會回退到固定版本 jsDelivr，填寫自訂 JS 位址後則只從該位址載入。',
+  securityCaptchaTest: '測試',
+  securityCaptchaTestTitle: 'Cap 驗證碼測試',
+  securityCaptchaTestDesc:
+    '使用目前表單中的設定預覽驗證碼，不會儲存設定；驗證結果不會影響安全防護計數和自動封禁。',
+  securityCaptchaTestRequired: '請先填寫 Cap 服務位址、Key ID 和 Secret key。',
+  securityCaptchaTestLoading: '正在載入驗證碼…',
+  securityCaptchaTestReady: '請完成驗證碼以驗證目前設定。',
+  securityCaptchaTestVerifying: '正在驗證…',
+  securityCaptchaTestPassed: '測試通過',
+  securityCaptchaTestFailed: '驗證失敗，請重試。',
   securityBans: 'IP 封鎖名單',
   securityBansDesc: '手動與自動封鎖的 IP，設定檔黑名單中的項目為唯讀。',
   securityBanIP: 'IP 或 CIDR',

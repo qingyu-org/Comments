@@ -227,6 +227,21 @@ export const en = {
   securityCaptchaEndpoint: 'API endpoint',
   securityCaptchaCapHint:
     'Cap server URL only (no site key or /siteverify). Enable “Serve widget files from this server” in Cap settings so the captcha loads from your instance.',
+  securityCaptchaCapWidgetURL: 'Captcha JS URL',
+  securityCaptchaCapWasmURL: 'WASM solver URL (optional)',
+  securityCaptchaCapHashWXURL: 'HashWX solver URL (optional)',
+  securityCaptchaCapAssetsHint:
+    'Leave the three URLs empty to use /assets/... under the Cap endpoint. An empty JS URL falls back to the pinned jsDelivr widget when server assets fail; a custom JS URL is loaded as-is.',
+  securityCaptchaTest: 'Test',
+  securityCaptchaTestTitle: 'Cap captcha test',
+  securityCaptchaTestDesc:
+    'Uses the current form values without saving. Verification does not affect security counters or auto-ban rules.',
+  securityCaptchaTestRequired: 'Fill in the Cap endpoint, Key ID and Secret key first.',
+  securityCaptchaTestLoading: 'Loading captcha…',
+  securityCaptchaTestReady: 'Complete the captcha to verify the configuration.',
+  securityCaptchaTestVerifying: 'Verifying…',
+  securityCaptchaTestPassed: 'Test passed',
+  securityCaptchaTestFailed: 'Verification failed. Please try again.',
   securityBans: 'Blocked IPs',
   securityBansDesc: 'Manual and automatic bans. Entries from the config blacklist are read-only.',
   securityBanIP: 'IP or CIDR',

@@ -272,6 +272,12 @@ site:
       key_id: ""
       secret_key: ""
       api_endpoint: ""
+      # JS 位址 (留空使用 {api_endpoint}/assets/widget.js，載入失敗時回退 CDN)
+      widget_url: ""
+      # WASM 求解器位址 (選填，留空使用 {api_endpoint}/assets/cap_wasm_bg.wasm)
+      wasm_url: ""
+      # HashWX 求解器位址 (選填，留空使用 {api_endpoint}/assets/hashwx.wasm)
+      hashwx_url: ""
 
 # 內容與審核
 content:

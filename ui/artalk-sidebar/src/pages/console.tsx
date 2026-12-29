@@ -36,7 +36,14 @@ function normalizeCaptcha(captcha: CaptchaConfig): CaptchaConfig {
     recaptcha: captcha.recaptcha ?? { site_key: '', secret_key: '' },
     hcaptcha: captcha.hcaptcha ?? { site_key: '', secret_key: '' },
     geetest: captcha.geetest ?? { captcha_id: '', captcha_key: '' },
-    capjs: captcha.capjs ?? { key_id: '', secret_key: '', api_endpoint: '' },
+    capjs: {
+      key_id: captcha.capjs?.key_id ?? '',
+      secret_key: captcha.capjs?.secret_key ?? '',
+      api_endpoint: captcha.capjs?.api_endpoint ?? '',
+      widget_url: captcha.capjs?.widget_url ?? '',
+      wasm_url: captcha.capjs?.wasm_url ?? '',
+      hashwx_url: captcha.capjs?.hashwx_url ?? '',
+    },
   }
 }
 
